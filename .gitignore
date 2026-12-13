@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.idea/
+.vscode/
+dist/
+build/
+*.spec
+# output do chương trình sinh ra (giữ lại output/.gitkeep và output/examples/)
+output/*
+!output/.gitkeep
+!output/examples/
