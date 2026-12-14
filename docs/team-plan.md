@@ -4,7 +4,7 @@ Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo v
 
 | # | Vai trò | Họ tên | MSSV | GitHub |
 |---|---------|--------|------|--------|
-| 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | | | |
+| 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | | | [@nguyentuio1](https://github.com/nguyentuio1) |
 | 2 | Thuật toán lõi (allocator) | | | |
 | 3 | Chỉ số, so sánh & hiệu năng | | | |
 | 4 | GUI & trực quan hóa | | | |
