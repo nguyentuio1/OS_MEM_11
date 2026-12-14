@@ -8,7 +8,7 @@ Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo v
 | 2 | Thuật toán lõi (allocator) | | | |
 | 3 | Chỉ số, so sánh & hiệu năng | | | |
 | 4 | GUI & trực quan hóa | | | |
-| 5 | Dữ liệu CSV, kiểm thử & tài liệu | | | |
+| 5 | Dữ liệu CSV, kiểm thử & tài liệu | Lưu Thiện Nhân | 080207000697 | nhanthienluu01012000-lab |
 
 ## Trách nhiệm theo vai
 
