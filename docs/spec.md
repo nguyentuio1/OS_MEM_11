@@ -40,15 +40,14 @@ FREE(pid):
   - Nếu `h.size - size < min_split`: cấp luôn toàn bộ hố `h` cho tiến trình (tránh tạo mảnh trống quá nhỏ gây tốn chi phí quản lý). Phần dư `h.size - size` được tính là **Internal Fragmentation** của block đó.
   - Ngược lại (`h.size - size >= min_split`): tách hố thành block đã cấp (`size`, internal frag = `0`) và hố trống mới (`h.size - size`).
 
-### Bảng công thức các chỉ số
 | Chỉ số | Ký hiệu / Tên cột | Công thức | Ý nghĩa & Đối chiếu giáo trình |
 |--------|-------------------|-----------|--------------------------------|
-| Free total | `free_total` | $\sum_{h \in \text{free\_blocks}} h.\text{size}$ | Tổng dung lượng bộ nhớ còn trống. |
-| Largest free block | `largest_free` | $\max_{h \in \text{free\_blocks}} h.\text{size}$ (0 nếu không có hố) | Kích thước vùng trống liên tục lớn nhất có thể cấp phát ngay. |
-| External fragmentation | `external_frag` | $1 - \frac{\text{largest\_free}}{\text{free\_total}}$ (0 nếu `free_total = 0`) | Chỉ số định lượng mức độ xé lẻ vùng trống ($0 \le \text{value} < 1$). Theo Silberschatz, *hiện tượng* external fragmentation xảy ra khi `free_total >= size_xin` nhưng `largest_free < size_xin`. |
-| Số hố | `hole_count` | $|\text{free\_blocks}|$ | Tổng số vùng trống rời rạc hiện tại. |
-| Internal fragmentation | `internal_frag` | $\sum_{b \in \text{allocated\_blocks}} (b.\text{size} - b.\text{requested\_size})$ | Tổng phần dư bị lãng phí bên trong các block đã cấp do ngưỡng `min_split`. |
-| Utilization | `utilization` | $\frac{\text{used}}{\text{memory\_size}}$ với $\text{used} = \sum_{b \in \text{allocated\_blocks}} b.\text{size}$ | Tỷ lệ bộ nhớ đang được sử dụng (gồm cả phần internal frag nằm trong block đã cấp). |
+| Free total | `free_total` | $\sum_{h \in \text{free blocks}} h.\text{size}$ | Tổng dung lượng bộ nhớ còn trống. |
+| Largest free block | `largest_free` | $\max_{h \in \text{free blocks}} h.\text{size}$ (0 nếu không có hố) | Kích thước vùng trống liên tục lớn nhất có thể cấp phát ngay. |
+| External fragmentation | `external_frag` | $1 - \frac{\text{largest free}}{\text{free total}}$ (0 nếu `free_total = 0`) | Chỉ số định lượng mức độ xé lẻ vùng trống ($0 \le \text{value} < 1$). Theo Silberschatz, *hiện tượng* external fragmentation xảy ra khi `free_total >= size_xin` nhưng `largest_free < size_xin`. |
+| Số hố | `hole_count` | $\lvert \text{free blocks} \rvert$ | Tổng số vùng trống rời rạc hiện tại. |
+| Internal fragmentation | `internal_frag` | $\sum_{b \in \text{allocated blocks}} (b.\text{size} - b.\text{requested size})$ | Tổng phần dư bị lãng phí bên trong các block đã cấp do ngưỡng `min_split`. |
+| Utilization | `utilization` | $\frac{\text{used}}{\text{memory size}}$ với $\text{used} = \sum_{b \in \text{allocated blocks}} b.\text{size}$ | Tỷ lệ bộ nhớ đang được sử dụng (gồm cả phần internal frag nằm trong block đã cấp). |
 | Alloc fail count | `alloc_fail_count` | Tổng số lệnh `ALLOC` trả về `FAIL_NO_SPACE` | Số lần không thể cấp phát do thiếu vùng trống liên tục đủ lớn. |
 
 ### Ví dụ số tính tay (theo `memory_config.csv`: `memory_size = 100`, `min_split = 2`)
