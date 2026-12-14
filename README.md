@@ -58,7 +58,7 @@ Cả hai nhánh đều yêu cầu pull request (PR) và ít nhất một ngườ
    git switch -c feat/gui-wireframe
    ```
 
-2. Commit theo Conventional Commits, ví dụ `docs(gui): sketch memory map`.
+2. Viết commit theo [quy ước tiếng Việt](#quy-ước-commit-và-tiêu-đề-pr) bên dưới.
    Đẩy nhánh riêng bằng `git push -u origin HEAD`.
 3. Mở PR vào **`dev`**, liên kết issue, nêu cách kiểm tra và nhờ một bạn review.
    Nếu cần sửa, đẩy commit mới lên cùng nhánh.
@@ -67,3 +67,20 @@ Cả hai nhánh đều yêu cầu pull request (PR) và ít nhất một ngườ
 Khi phát hành, trưởng nhóm tách `release/<phiên-bản>` từ `dev`, chạy kiểm thử và
 kiểm tra hướng dẫn cài đặt. Sau khi PR phát hành được duyệt và gộp vào `main`,
 gắn tag phiên bản trên `main` và mở PR đồng bộ về `dev` nếu có thay đổi.
+
+## Quy ước commit và tiêu đề PR
+
+Giữ tiền tố Conventional Commits `type(scope):` hoặc `type:`. Viết phần mô tả
+và nội dung giải thích bằng **tiếng Việt có dấu**. Bắt đầu mô tả bằng động từ
+và nêu rõ thay đổi. Giữ nguyên tên thuật toán, định danh trong mã và tên tệp.
+
+```text
+feat(core): thêm thuật toán First-Fit
+fix(core): gộp hai hố liền kề sau khi giải phóng bộ nhớ
+test(metrics): kiểm tra phân mảnh nội khi phần dư bằng ngưỡng
+docs(gui): phác thảo màn hình bản đồ bộ nhớ
+```
+
+Khi dùng **Squash and merge** vào `dev`, GitHub lấy tiêu đề PR làm tiêu đề
+commit. Trước khi gộp, kiểm tra lại tiếng Việt và giữ các dòng ghi công đồng tác giả.
+Với commit đã đẩy trước khi áp dụng quy ước, chỉ cần chuẩn hóa tiêu đề PR.
