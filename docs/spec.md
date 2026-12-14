@@ -1,4 +1,4 @@
-# Đặc tả OS_MEM_11 (bản nháp Tuần 1 — cần cả nhóm chốt)
+# Đặc tả OS_MEM_11 — Tuần 1
 
 ## 1. Bài toán và mô hình (Q1)
 
@@ -75,7 +75,17 @@ tests/    test_allocator.py  test_metrics.py  test_io.py  test_oracle_*.py
 - Test dễ sai: tie Best-Fit/Worst-Fit nhiều hố bằng nhau; gộp hố ở đầu/cuối bộ nhớ.
 - Stress: sinh ngẫu nhiên có seed cố định 1e3 / 1e4 / 1e5 sự kiện; so khớp bất biến (tổng size = memory_size, không chồng lấn, không hai hố liền kề chưa gộp).
 
-## 7. Câu hỏi mở cho nhóm
-1. Ngôn ngữ/GUI: Python + Tkinter (đề xuất) hay C#/Java?
-2. Có làm compaction không?
-3. Đơn vị cấp phát cố định (để có internal fragmentation "thật") hay chỉ dùng `min_split`?
+## 7. Các quyết định kỹ thuật đã chốt
+
+1. **Môi trường.** Dùng Python 3, Tkinter cho ứng dụng desktop trên Windows và pytest
+   cho kiểm thử. Giao diện chỉ cung cấp đầu vào và hiển thị kết quả. Khi so sánh,
+   mỗi chiến lược bắt đầu với bộ nhớ trống và chạy lại cùng cấu hình, cùng thứ tự sự kiện.
+2. **Không dồn bộ nhớ (compaction) trong phạm vi bài nộp.** Địa chỉ một block giữ
+   nguyên cho tới khi giải phóng. `FREE` chỉ gộp các hố kề nhau. Nếu còn hai hố
+   10 KB và 15 KB bị ngăn bởi một block đang dùng, yêu cầu 20 KB vẫn trả về
+   `FAIL_NO_SPACE` dù tổng dung lượng trống là 25 KB.
+3. **Phân mảnh nội (internal fragmentation).** Dùng phân vùng động và ngưỡng
+   `min_split`, không làm tròn yêu cầu theo đơn vị cấp phát cố định. Với hố 20 KB
+   và ngưỡng 2 KB, xin 19 KB sẽ nhận cả 20 KB và lãng phí 1 KB. Xin 18 KB sẽ
+   để lại hố 2 KB vì phần dư bằng ngưỡng. Khi giải phóng, trả lại toàn bộ block
+   và bỏ phần lãng phí của block đó khỏi tổng phân mảnh nội.

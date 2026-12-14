@@ -12,7 +12,7 @@ Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo v
 
 ## Trách nhiệm theo vai
 
-**1. Trưởng nhóm** — tạo repo/milestone/issue, duyệt PR, viết `docs/progress/week-XX.md`, chốt đặc tả,
+**1. Trưởng nhóm** — tạo repo/milestone/issue, duyệt PR vào `dev`, viết `docs/progress/week-XX.md`, chốt đặc tả,
 ghép các module, phụ trách phần "Quản lý nhóm & đóng góp" của báo cáo, nhắc deadline.
 
 **2. Thuật toán lõi** — `src/core/`: mô hình block (start, size, pid|free), `allocate()` với First/Best/Worst-Fit,
@@ -56,7 +56,7 @@ README, bảng nguồn tham khảo (≥4), khai báo AI, khung báo cáo.
 
 - [x] Chọn đề tài: OS_MEM_11 (First/Best/Worst-Fit)
 - [ ] Mỗi người điền thông tin vào bảng trên và được thêm làm collaborator
-- [ ] Chốt ngôn ngữ + thư viện GUI (đề xuất: Python + Tkinter + pytest)
+- [x] Chốt Python 3, Tkinter và pytest theo [đặc tả](spec.md#7-các-quyết-định-kỹ-thuật-đã-chốt)
 - [ ] Đọc xong `docs/spec.md`, góp ý/chốt giả định
-- [ ] Tạo milestone Tuần 2–8 và issue cho Tuần 2
+- [x] Tạo milestone Tuần 2–8 và [issue cho Tuần 2](https://github.com/nguyentuio1/OS_MEM_11/milestone/2)
 - [ ] Đọc slide Chapter 03 (contiguous allocation) + giáo trình, ghi nguồn
