@@ -2,26 +2,27 @@
 
 Bài tập lập trình giải thuật Hệ điều hành — Nhóm 11, đề tài **OS_MEM_11**.
 
-Ứng dụng desktop (GUI) mô phỏng cấp phát/thu hồi vùng nhớ liên tục theo ba chiến lược
-First-Fit, Best-Fit, Worst-Fit; hiển thị memory map, internal/external fragmentation và so sánh chiến lược.
+Ứng dụng trên Windows mô phỏng việc cấp phát và thu hồi các vùng nhớ liên tục.
+Người dùng có thể xem bản đồ bộ nhớ (memory map) sau từng bước và so sánh
+mức phân mảnh nội, phân mảnh ngoại của First-Fit, Best-Fit và Worst-Fit.
 
 > **Tuần 1** · Nhóm đang hoàn thiện [đặc tả](docs/spec.md) và [phân công](docs/team-plan.md).
 > Theo dõi [tiến độ tuần 1](docs/progress/week-01.md). Chưa có bản chạy được.
 
-## Cấu trúc repo
+## Cấu trúc kho mã nguồn
 
 ```
-src/        mã nguồn (core/ thuật toán, gui/ giao diện, io/ đọc-ghi CSV)
-tests/      unit/integration test, oracle tính tay
+src/        mã nguồn (core/ thuật toán, gui/ giao diện, io/ đọc và ghi CSV)
+tests/      kiểm thử đơn vị, kiểm thử tích hợp và kết quả tính tay để đối chiếu
 input/      CSV đầu vào mẫu
-output/     CSV trace/kết quả do chương trình sinh ra
+output/     tệp CSV ghi kết quả từng bước và bảng tổng hợp
 report/     báo cáo (8–12 trang) và hình
 docs/       đặc tả, phân công, tiến độ hàng tuần (docs/progress/)
 ```
 
 ## Công nghệ và môi trường
 
-Nhóm chốt **Python 3, Tkinter và pytest**. Ứng dụng desktop chạy trên Windows.
+Nhóm dùng **Python 3, Tkinter và pytest**.
 Tkinter dùng `Canvas` để vẽ bản đồ bộ nhớ. Lõi thuật toán và các phép tính chỉ số
 chạy độc lập với giao diện để có thể kiểm thử bằng pytest.
 
@@ -32,16 +33,29 @@ python --version
 python -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
-_Sẽ cập nhật khi có bản chạy được (dự kiến Tuần 5)._
+Nhóm sẽ bổ sung hướng dẫn chạy ứng dụng khi có bản thử nghiệm, dự kiến vào tuần 5.
 
 ## Định dạng CSV
 
-Xem [docs/spec.md](docs/spec.md#4-định-dạng-csv). Ví dụ: [input/events_basic.csv](input/events_basic.csv), [input/memory_config.csv](input/memory_config.csv).
+Xem [quy định về các cột dữ liệu](docs/spec.md#4-định-dạng-csv) và hai tệp mẫu
+gồm [danh sách sự kiện](input/events_basic.csv) và [cấu hình bộ nhớ](input/memory_config.csv).
+
+## Ngôn ngữ tài liệu
+
+Viết README, tài liệu trong `docs/` và báo cáo bằng **tiếng Việt có dấu**.
+Quy ước này áp dụng cho tiêu đề, nội dung, nhãn bảng và chú thích hình.
+Khi giới thiệu thuật ngữ chuyên ngành, viết tiếng Việt trước rồi ghi tiếng Anh
+trong ngoặc, ví dụ “phân mảnh ngoại (external fragmentation)”.
+
+Giữ nguyên tên thuật toán, tên riêng, nhan đề nguồn trích dẫn, đường dẫn, lệnh,
+mã nguồn và tên cột CSV. Ví dụ, dùng “Tổng dung lượng trống” làm nhãn hiển thị
+và giữ `free_total` trong tệp CSV.
 
 ## Gitflow của nhóm
 
 **`dev` là nhánh mặc định** để tích hợp công việc hằng ngày. **`main` chỉ nhận bản phát hành**.
-Cả hai nhánh đều yêu cầu pull request (PR) và ít nhất một người khác phê duyệt.
+Cả hai nhánh đều yêu cầu đề nghị gộp thay đổi (pull request, viết tắt là PR)
+và ít nhất một người khác phê duyệt.
 
 | Công việc | Tạo nhánh từ | Nhánh làm việc | Đích PR |
 |---|---|---|---|
@@ -49,7 +63,7 @@ Cả hai nhánh đều yêu cầu pull request (PR) và ít nhất một ngườ
 | Chuẩn bị bản phát hành | `dev` | `release/<phiên-bản>` | `main` |
 | Đồng bộ thay đổi sau phát hành | `main` | `main` | `dev` |
 
-1. Nhận issue trong milestone của tuần. Cập nhật `dev` và tạo nhánh riêng, ví dụ cho #5.
+1. Nhận một đầu việc (issue) theo mốc của tuần. Cập nhật `dev` và tạo nhánh riêng, ví dụ cho #5.
 
    ```bash
    git fetch origin
@@ -60,13 +74,13 @@ Cả hai nhánh đều yêu cầu pull request (PR) và ít nhất một ngườ
 
 2. Viết commit theo [quy ước tiếng Việt](#quy-ước-commit-và-tiêu-đề-pr) bên dưới.
    Đẩy nhánh riêng bằng `git push -u origin HEAD`.
-3. Mở PR vào **`dev`**, liên kết issue, nêu cách kiểm tra và nhờ một bạn review.
+3. Mở PR vào **`dev`**, liên kết đến đầu việc, nêu cách kiểm tra và nhờ một bạn rà soát.
    Nếu cần sửa, đẩy commit mới lên cùng nhánh.
 4. Cuối tuần, trưởng nhóm cập nhật `docs/progress/week-XX.md` bằng PR vào `dev`.
 
 Khi phát hành, trưởng nhóm tách `release/<phiên-bản>` từ `dev`, chạy kiểm thử và
 kiểm tra hướng dẫn cài đặt. Sau khi PR phát hành được duyệt và gộp vào `main`,
-gắn tag phiên bản trên `main` và mở PR đồng bộ về `dev` nếu có thay đổi.
+gắn thẻ phiên bản trên `main` và mở PR đồng bộ về `dev` nếu có thay đổi.
 
 ## Quy ước commit và tiêu đề PR
 
