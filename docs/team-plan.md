@@ -7,7 +7,7 @@ Nhóm có 5 thành viên. Mỗi người cập nhật hàng của mình bằng m
 | 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | | | |
 | 2 | Thuật toán lõi (allocator) | Trần Nguyễn | 079207050355 | @nguyent790355-lang |
 | 3 | Chỉ số, so sánh & hiệu năng |Trần Đức Khang |060207009336 |@tranduckhangne-design |
-| 4 | GUI & trực quan hóa | | | |
+| 4 | GUI & trực quan hóa | Nguyễn Duy Hưng | 079207028088 | hungndemail-collab |
 | 5 | Dữ liệu CSV, kiểm thử & tài liệu | Lưu Thiện Nhân | 080207000697 | nhanthienluu01012000-lab |
 
 ## Trách nhiệm theo vai
