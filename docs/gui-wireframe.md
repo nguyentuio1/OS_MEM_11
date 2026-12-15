@@ -189,3 +189,97 @@ Theo kiến trúc dự kiến trong `docs/spec.md`, các khu vực trên đượ
 | `src/gui/app.py` | Cửa sổ chính Tkinter, `ttk.Notebook`, Khu vực 1 (chọn CSV, chọn chiến lược, điều khiển Step/Run/Pause/Reset, xuất CSV), Khu vực 3 (bảng chỉ số), điều phối lời gọi sang `src/core/` và `src/io/`. |
 | `src/gui/memory_map.py` | Component `tk.Canvas` tái sử dụng để vẽ Memory Map (dùng cho cả Khu vực 2 ở Tab Mô phỏng và 3 thanh mini map ở Tab So sánh), xử lý click/hover xem chi tiết block. |
 | `src/gui/compare_view.py` | Giao diện Màn hình 4 (Tab So sánh 3 chiến lược), bảng tổng hợp chỉ số, 3 thanh Memory Map song song và nút xuất `summary.csv` / trace CSV. |
+
+---
+
+## 5. Thiết kế luồng xử lý, ánh xạ dữ liệu và xử lý lỗi (Tuần 2 — Issue `#14`)
+
+Phần này bổ sung đặc tả giao tiếp giữa giao diện Tkinter (`src/gui/`) với lớp đọc/ghi CSV (`src/io/`) và lõi thuật toán (`src/core/`). Giao diện **không** tự tính cấp phát hay chỉ số, chỉ gửi lệnh và render lại dữ liệu nhận được.
+
+### 5.1. Luồng điều khiển: chọn CSV, chọn chiến lược, chạy, đặt lại và xuất CSV
+
+```text
+[Người dùng]
+   │
+   ├──(1) Chọn CSV (memory_config.csv, events_*.csv)
+   │        └──▶ src/io/csv_reader.py kiểm tra cột & kiểu dữ liệu
+   │               ├── Sai định dạng ──▶ Hiện messagebox.showerror(tên file + số dòng)
+   │               │                     Giữ nguyên dữ liệu & trạng thái hiện tại
+   │               └── Hợp lệ ─────────▶ Lưu config + danh sách events; Reset về Step 0
+   │                                     Mở khóa nút [Bước tiếp], [Chạy hết], [So sánh 3 chiến lược]
+   │
+   ├──(2) Chọn chiến lược (First-Fit / Best-Fit / Worst-Fit)
+   │        └──▶ Nếu đang ở Step > 0: hỏi xác nhận rồi Reset về Step 0
+   │             Khởi tạo bộ cấp phát mới với strategy đã chọn
+   │
+   ├──(3) Chạy một bước [Bước tiếp]
+   │        └──▶ Nếu chưa hết events: gọi allocator.step(events[idx])
+   │               └──▶ Nhận (StepResult, blocks, metrics)
+   │                    ──▶ Cập nhật Memory Map + Bảng block + Trace Log + Bảng chỉ số
+   │
+   ├──(4) Chạy hết [Chạy hết] / Tạm dừng [Tạm dừng]
+   │        ├── [Chạy hết] ──▶ Bật cờ is_running = True, khóa nút [Bước tiếp]/[Chạy hết]
+   │        │                  Lặp bằng root.after(delay_ms, run_next_step)
+   │        │                  Dừng khi bấm [Tạm dừng] hoặc idx == len(events)
+   │        └── [Tạm dừng] ──▶ root.after_cancel(job_id), is_running = False
+   │                           Mở khóa lại [Bước tiếp], [Chạy hết] (nếu chưa hết sự kiện)
+   │
+   ├──(5) Đặt lại [Đặt lại]
+   │        └──▶ Hủy timer after (nếu đang chạy)
+   │             Khởi tạo lại 1 block FREE [0, memory_size), idx = 0
+   │             Xóa Trace Log, xóa banner cảnh báo, vẽ lại Memory Map & reset Bảng chỉ số
+   │
+   └──(6) Xuất CSV ([Xuất Trace CSV] / [Xuất Summary] / Tab So sánh)
+            └──▶ Kiểm tra đã có lịch sử chạy (hoặc chạy so sánh 3 chiến lược)
+                 Gọi src/io/csv_writer.py ghi output/trace_<strategy>.csv và/hoặc output/summary.csv
+                 Hiện thông báo đường dẫn file đã lưu trên Status Bar / messagebox.showinfo
+```
+
+---
+
+### 5.2. Ánh xạ dữ liệu một bước vào giao diện (trạng thái mẫu Step 4)
+
+Xét trạng thái mẫu ngay sau **Step 4 (`FREE P2`)** của `input/events_basic.csv` với `input/memory_config.csv` (`memory_size = 100`, `min_split = 2`, chiến lược `First-Fit`):
+
+#### Dữ liệu lõi trả về sau Step 4
+1. **Kết quả bước (`StepResult`):**
+   `step = 4, op = "FREE", pid = "P2", size = None, result = "OK", block_start = 10, block_size = 20`
+2. **Danh sách khối bộ nhớ (`blocks`, đã sắp theo `start`):**
+   - `Block(start=0,  size=10, pid="P1",   requested_size=10)` *(block đã cấp)*
+   - `Block(start=10, size=20, pid="FREE", requested_size=0)`  *(block trống vừa giải phóng)*
+   - `Block(start=30, size=15, pid="P3",   requested_size=15)` *(block đã cấp)*
+   - `Block(start=45, size=55, pid="FREE", requested_size=0)`  *(block trống)*
+3. **Chỉ số (`metrics`):**
+   `free_total = 75`, `largest_free = 55`, `external_frag = 0.2667`, `hole_count = 2`, `internal_frag = 0`, `utilization = 0.25`, `alloc_fail_count = 0`.
+
+#### Bảng ánh xạ sang từng thành phần giao diện
+
+| Thành phần GUI | Dữ liệu đầu vào từ lõi | Cách hiển thị & quy tắc vẽ |
+|---|---|---|
+| **Memory Map (`tk.Canvas`)** | `memory_size` và từng `Block` trong `blocks` | Tính tọa độ pixel ngang trên vùng vẽ rộng `W`:<br>`x0 = margin + (block.start / memory_size) * W`<br>`x1 = margin + ((block.start + block.size) / memory_size) * W`<br>• `pid == "FREE"`: nền xám nhạt, viền nét đứt, nhãn `FREE\n20KB`.<br>• `pid != "FREE"`: tô màu theo `pid`, nhãn `P1\n10KB`.<br>• Nếu `block.size - block.requested_size > 0`: vẽ phần gạch chéo ở mép phải block tương ứng `internal_frag` và ghi `(+X IF)`.<br>• Block vừa thao tác ở `StepResult` (`start=10, size=20`): viền đậm nổi bật.<br>• Nếu block quá hẹp (`x1 - x0 < 36 px`): ẩn nhãn dài, chỉ hiển thị đầy đủ khi click/hover. |
+| **Bảng danh sách block (`ttk.Treeview`)** | Danh sách `blocks` | Mỗi `Block` là 1 dòng:<br>`Start = block.start`, `Size = block.size`, `Trạng thái = "FREE"` hoặc `"ALLOC"`, `PID = "-" nếu FREE else block.pid`, `Int.Frag = 0 nếu FREE else (block.size - block.requested_size)`. |
+| **Nhật ký sự kiện (`ttk.Treeview`)** | `StepResult` vừa thực thi | Nối thêm 1 dòng vào cuối bảng: `(4, "FREE", "P2", "-", "OK", 10)` và gọi `tree.see(item_id)` để cuộn tới dòng mới nhất. |
+| **Bảng chỉ số (`ttk.Treeview`)** | `metrics` (7 trường) | Cập nhật đúng 7 hàng: `75 KB`, `55 KB`, `26.67% (0.2667)`, `2`, `0 KB`, `25.00%`, `0`. |
+| **Màn hình So sánh (`Compare View`)** | Chạy độc lập 3 chiến lược trên cùng `(config, events)` | Khởi tạo 3 phiên chạy từ bộ nhớ trống `[0, 100)` đến hết Step 10:<br>• **Bảng so sánh:** lấy `metrics` cuối cùng của First-Fit, Best-Fit, Worst-Fit điền 3 dòng tương ứng `output/summary.csv`.<br>• **3 thanh Memory Map song song:** truyền danh sách `blocks` cuối cùng của từng chiến lược vào cùng component `MemoryMapCanvas` (`src/gui/memory_map.py`) để vẽ cùng tỷ lệ `[0, 100)`. |
+
+---
+
+### 5.3. Phân biệt lỗi định dạng CSV với lỗi sự kiện `ALLOC`/`FREE`, trạng thái lỗi và hết sự kiện
+
+| Tiêu chí | Lỗi định dạng CSV (`src/io/csv_reader.py`) | Lỗi sự kiện `ALLOC`/`FREE` (`src/core/allocator.py`) |
+|---|---|---|
+| **Thời điểm xảy ra** | Ngay lúc người dùng chọn file CSV đầu vào. | Trong lúc mô phỏng từng bước (`Step` hoặc `Run All`). |
+| **Ví dụ điển hình** | Thiếu cột, sai tên cột, `memory_size <= 0`, `step` không tăng dần từ 1, `ALLOC` thiếu/âm `size`, `op` không thuộc `{ALLOC, FREE}`. | `FAIL_NO_SPACE` (không đủ hố trống hoặc vượt `memory_size`), `ERR_DUP_PID` (`ALLOC` trùng `pid` đang giữ vùng), `ERR_UNKNOWN_PID` (`FREE` `pid` không tồn tại). |
+| **Ảnh hưởng dữ liệu** | **Từ chối nạp file mới.** Giữ nguyên cấu hình/trạng thái mô phỏng trước đó (nếu chưa nạp file nào thì giữ trạng thái chưa sẵn sàng). | **Đây là kết quả hợp lệ của mô phỏng.** Không dừng chương trình; giữ nguyên danh sách `blocks` và `internal_frag`, vẫn ghi dòng trace với mã lỗi tương ứng. |
+| **Hiển thị trên GUI** | Mở `messagebox.showerror` ghi rõ **tên file** và **số dòng bị lỗi** (kèm lý do); cập nhật Status Bar `Lỗi đọc CSV`. | Hiện **banner cảnh báo màu đỏ/cam** phía trên Memory Map nêu rõ mã lỗi (ví dụ `Step 8: ALLOC P6 30 -> FAIL_NO_SPACE`); dòng trace mới tô màu cảnh báo; riêng `FAIL_NO_SPACE` làm tăng `Alloc fail count` và đổi màu chữ ô chỉ số này. |
+
+#### Trạng thái giao diện khi gặp lỗi và khi hết sự kiện
+
+1. **Khi gặp lỗi sự kiện (`FAIL_NO_SPACE` / `ERR_DUP_PID` / `ERR_UNKNOWN_PID`):**
+   - Memory Map không đổi bố cục block (không có block mới nào được cấp phát hay giải phóng).
+   - Nút `Bước tiếp` và `Chạy hết` **vẫn hoạt động** (nếu đang `Run All`, quá trình tự động chạy tiếp các sự kiện còn lại chứ không bị ngắt).
+2. **Khi đã chạy hết danh sách sự kiện (`idx == len(events)`):**
+   - Nếu đang ở chế độ `Run All`: dừng bộ hẹn giờ `root.after`, đặt `is_running = False`.
+   - Khóa (`state="disabled"`) hai nút `Bước tiếp` và `Chạy hết` để tránh bấm quá số bước; đồng thời khóa nút `Tạm dừng`.
+   - Giữ trạng thái bật (`state="normal"`) cho nút `Đặt lại` (để chạy lại từ đầu) và các nút `Xuất Trace CSV`, `Xuất Summary`.
+   - Thanh trạng thái (Status Bar) hiển thị: `Hoàn tất mô phỏng (10/10 bước) — Sẵn sàng xuất CSV`.
