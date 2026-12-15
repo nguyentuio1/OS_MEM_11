@@ -3,33 +3,86 @@
 ## 1. Bài toán và mô hình (Q1)
 
 Bộ nhớ chính là **một dải liên tục** `[0, memory_size)` đơn vị (KB), chia động (variable partition).
-Trạng thái = danh sách block sắp theo địa chỉ, mỗi block `(start, size, pid | FREE)`.
+Trạng thái = danh sách block sắp tăng dần theo địa chỉ, mỗi block `(start, size, pid | FREE, requested_size)`:
+- Với block trống (`FREE`): `requested_size = 0`.
+- Với block đã cấp phát (`pid`): `requested_size` là kích thước tiến trình xin ban đầu (phục vụ tính `internal_frag = size - requested_size` khi áp dụng `min_split`).
+- Trạng thái khởi tạo gồm đúng 1 hố duy nhất: `(start=0, size=memory_size, FREE, requested_size=0)`.
 
 Sự kiện đầu vào: `ALLOC pid size` (xin cấp phát một vùng liên tục) và `FREE pid` (trả vùng nhớ).
 
 ### Giả định (đề xuất)
 1. Chỉ có cấp phát liên tục, không paging, không compaction (compaction để mở rộng nếu còn thời gian).
-2. Mỗi pid giữ tối đa 1 vùng tại một thời điểm; `ALLOC` pid đang giữ vùng → lỗi.
-3. Khi `FREE`, hố liền kề được **gộp (coalesce)**.
-4. Chọn hố: First-Fit = hố đầu tiên theo địa chỉ đủ lớn; Best-Fit = hố nhỏ nhất đủ lớn; Worst-Fit = hố lớn nhất.
-5. **Tie-breaking**: nhiều hố cùng kích thước → chọn hố có địa chỉ thấp nhất.
-6. Phần dư sau khi cắt: nếu `dư < min_split` thì cấp luôn cả hố (phần dư thành **internal fragmentation**); ngược lại tách hố mới.
-7. `ALLOC` thất bại (không hố nào đủ) → ghi nhận `FAIL`, **không** dừng chương trình; trạng thái không đổi.
+2. Mỗi `pid` giữ tối đa 1 vùng tại một thời điểm; `ALLOC` với `pid` đang giữ vùng → `ERR_DUP_PID` (kiểm tra trước khi tìm hố), trạng thái không đổi. Sau khi `FREE pid` thành công, `pid` đó có thể được `ALLOC` lại ở bước sau.
+3. `FREE` với `pid` chưa tồn tại hoặc đã giải phóng → `ERR_UNKNOWN_PID`, trạng thái không đổi. Khi `FREE` thành công, hố liền kề (trái, phải, hoặc cả hai phía) được **gộp ngay (coalesce)**.
+4. Chọn hố: First-Fit = hố đầu tiên theo địa chỉ đủ lớn (`h.size >= size`); Best-Fit = hố nhỏ nhất đủ lớn; Worst-Fit = hố lớn nhất đủ lớn.
+5. **Tie-breaking**: nhiều hố cùng kích thước → chọn hố có địa chỉ (`start`) thấp nhất.
+6. **Quy tắc cắt hố (split) & `min_split`**: khi tách hố `[start, start + h.size)`, vùng cấp phát luôn lấy phần **địa chỉ thấp** `[start, start + size)` và hố dư nằm ở **địa chỉ cao** `[start + size, start + h.size)`. Nếu phần dư `h.size - size < min_split` (gồm cả trường hợp vừa khít `h.size == size`) thì cấp trọn cả hố, không tạo hố 0 KB; phần dư (`h.size - size`) tính vào **internal fragmentation**.
+7. `ALLOC` thất bại (không có hố nào đủ lớn, gồm cả `size > memory_size`) → ghi nhận `FAIL_NO_SPACE`, **không** dừng chương trình; trạng thái không đổi.
+
+### Bất biến trạng thái (Invariants)
+Sau mọi thao tác `ALLOC`/`FREE`, danh sách block luôn thỏa:
+- Tổng `size` của tất cả block bằng `memory_size` và mọi block có `size > 0`.
+- Các block sắp tăng dần theo `start`, liên tiếp, không chồng lấn và không khe hở (`block[i].start + block[i].size == block[i+1].start`).
+- Không tồn tại 2 block `FREE` đứng liền kề nhau.
 
 ## 2. Giải thuật (Q2) — pseudocode sơ bộ
 
 ```
 ALLOC(pid, size, strategy):
+    if exists allocated block with block.pid == pid:
+        return ERR_DUP_PID
     candidates = [h for h in free_blocks if h.size >= size]
-    if empty: return FAIL
-    h = first(candidates by address)        if strategy == FIRST
-      = argmin(size, then address)          if strategy == BEST
-      = argmax(size, then lowest address)   if strategy == WORST
-    if h.size - size < min_split: allocate whole h   # internal frag = h.size - size
-    else: split h -> [allocated(size)] + [free(h.size - size)]
+    if candidates is empty:
+        return FAIL_NO_SPACE
+    h = first(candidates by start)              if strategy == FIRST
+      = argmin(h.size, then h.start)            if strategy == BEST
+      = argmax(h.size, then lowest h.start)     if strategy == WORST
+    rem = h.size - size
+    if rem < min_split:
+        # Cấp trọn hố (gồm cả trường hợp vừa khít rem == 0); internal_frag = rem
+        replace h with Block(h.start, h.size, pid, requested_size=size)
+    else:
+        # Tách: vùng cấp phát ở địa chỉ thấp, hố dư ở địa chỉ cao
+        replace h with [
+            Block(h.start, size, pid, requested_size=size),
+            Block(h.start + size, rem, FREE, requested_size=0)
+        ]
+    return OK
+
+merge(left, right):
+    # Hai block FREE liền kề. Giữ block trái và trả về block đã gộp.
+    left.size = left.size + right.size
+    remove right from block list
+    return left
+
 FREE(pid):
-    mark block free; merge with free neighbours (prev/next)
+    b = find allocated block with block.pid == pid
+    if b is None:
+        return ERR_UNKNOWN_PID
+    b.pid = FREE
+    b.requested_size = 0
+    if prev(b) exists and prev(b).is_free:
+        b = merge(prev(b), b)
+    if next(b) exists and next(b).is_free:
+        b = merge(b, next(b))
+    return OK
 ```
+
+### Trường hợp biên cần xử lý (Edge cases)
+1. **Vượt dung lượng (`size > memory_size`)**: không có hố thỏa `h.size >= size` → trả về `FAIL_NO_SPACE`, trạng thái giữ nguyên.
+2. **Xin trọn bộ nhớ (`size == memory_size`)**: chỉ thành công khi toàn bộ bộ nhớ trống (1 hố `[0, memory_size)`) → trả về `OK`, còn 0 hố trống (`free_total = 0`).
+3. **Hố vừa khít (`h.size == size`)**: `rem = 0 < min_split` → cấp trọn hố, **không** sinh hố rỗng `size = 0`, `internal_frag = 0`.
+4. **Cấp trọn do `min_split` (`0 < h.size - size < min_split`)**: không tách hố, lưu `requested_size = size` để tính `internal_frag = h.size - size`; khi `FREE` block này thì giải phóng toàn bộ `block.size` và xóa phần `internal_frag` tương ứng.
+5. **Tie-breaking (nhiều hố bằng nhau)**: Best-Fit và Worst-Fit khi có nhiều hố ứng viên cùng kích thước → luôn chọn hố có `start` nhỏ nhất.
+6. **Coalesce đủ 4 tình huống khi `FREE`**:
+   - Không gộp (kẹp giữa 2 tiến trình hoặc nằm sát biên `0` / `memory_size` cạnh tiến trình).
+   - Chỉ gộp trái (`prev` là `FREE`).
+   - Chỉ gộp phải (`next` là `FREE`).
+   - Gộp cả 2 phía (`prev` và `next` đều `FREE` → 3 block thành 1 block trống).
+     Ví dụ, với `[FREE 10][P1 20][FREE 30]`, `FREE P1` gộp trái thành `[FREE 30][FREE 30]`, rồi gộp phải để còn đúng một hố `(start=0, size=60, FREE, requested_size=0)` (KB).
+7. **Lỗi nghiệp vụ giữ nguyên trạng thái**: `ALLOC` trùng `pid` đang giữ vùng (kể cả khi `size` vượt dung lượng → ưu tiên báo `ERR_DUP_PID`); `FREE` `pid` không tồn tại hoặc `FREE` lặp lại 2 lần (`ERR_UNKNOWN_PID`).
+8. **Tái sử dụng `pid`**: `ALLOC P1` → `FREE P1` → `ALLOC P1` hợp lệ, cấp vùng nhớ mới bình thường.
+
 (Tuần 2: bổ sung flowchart + trace thủ công cho `events_basic.csv`.)
 
 ## 3. Chỉ số (Q5)
