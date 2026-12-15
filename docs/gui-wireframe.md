@@ -271,13 +271,14 @@ Xét trạng thái mẫu ngay sau **Step 4 (`FREE P2`)** của `input/events_bas
 | **Thời điểm xảy ra** | Ngay lúc người dùng chọn file CSV đầu vào. | Trong lúc mô phỏng từng bước (`Step` hoặc `Run All`). |
 | **Ví dụ điển hình** | Thiếu cột, sai tên cột, `memory_size <= 0`, `step` không tăng dần từ 1, `ALLOC` thiếu/âm `size`, `op` không thuộc `{ALLOC, FREE}`. | `FAIL_NO_SPACE` (không đủ hố trống hoặc vượt `memory_size`), `ERR_DUP_PID` (`ALLOC` trùng `pid` đang giữ vùng), `ERR_UNKNOWN_PID` (`FREE` `pid` không tồn tại). |
 | **Ảnh hưởng dữ liệu** | **Từ chối nạp file mới.** Giữ nguyên cấu hình/trạng thái mô phỏng trước đó (nếu chưa nạp file nào thì giữ trạng thái chưa sẵn sàng). | **Đây là kết quả hợp lệ của mô phỏng.** Không dừng chương trình; giữ nguyên danh sách `blocks` và `internal_frag`, vẫn ghi dòng trace với mã lỗi tương ứng. |
-| **Hiển thị trên GUI** | Mở `messagebox.showerror` ghi rõ **tên file** và **số dòng bị lỗi** (kèm lý do); cập nhật Status Bar `Lỗi đọc CSV`. | Hiện **banner cảnh báo màu đỏ/cam** phía trên Memory Map nêu rõ mã lỗi (ví dụ `Step 8: ALLOC P6 30 -> FAIL_NO_SPACE`); dòng trace mới tô màu cảnh báo; riêng `FAIL_NO_SPACE` làm tăng `Alloc fail count` và đổi màu chữ ô chỉ số này. |
+| **Hiển thị trên GUI** | Mở `messagebox.showerror` ghi rõ **tên file** và **số dòng bị lỗi** (kèm lý do); cập nhật Status Bar `Lỗi đọc CSV`. | Hiện **banner cảnh báo màu đỏ/cam** phía trên Memory Map nêu rõ mã lỗi (ví dụ dữ liệu giả định trên bộ nhớ 100 KB: `ALLOC P6 101 -> FAIL_NO_SPACE`); dòng trace mới tô màu cảnh báo; riêng `FAIL_NO_SPACE` làm tăng `Alloc fail count` và đổi màu chữ ô chỉ số này. |
 
 #### Trạng thái giao diện khi gặp lỗi và khi hết sự kiện
 
 1. **Khi gặp lỗi sự kiện (`FAIL_NO_SPACE` / `ERR_DUP_PID` / `ERR_UNKNOWN_PID`):**
    - Memory Map không đổi bố cục block (không có block mới nào được cấp phát hay giải phóng).
-   - Nút `Bước tiếp` và `Chạy hết` **vẫn hoạt động** (nếu đang `Run All`, quá trình tự động chạy tiếp các sự kiện còn lại chứ không bị ngắt).
+   - **Khi đang chạy tự động (`Chạy hết` / `Run All`):** vẫn ghi nhật ký, hiện banner cảnh báo và tiếp tục chạy bước kế tiếp; **giữ nguyên trạng thái khóa (`state="disabled"`) của hai nút `Bước tiếp` và `Chạy hết`** cho đến khi người dùng bấm `Tạm dừng` hoặc chạy hết sự kiện.
+   - **Khi đang chạy thủ công (`Bước tiếp` / `Step`):** hai nút `Bước tiếp` và `Chạy hết` **vẫn dùng được** nếu vẫn còn sự kiện chưa chạy.
 2. **Khi đã chạy hết danh sách sự kiện (`idx == len(events)`):**
    - Nếu đang ở chế độ `Run All`: dừng bộ hẹn giờ `root.after`, đặt `is_running = False`.
    - Khóa (`state="disabled"`) hai nút `Bước tiếp` và `Chạy hết` để tránh bấm quá số bước; đồng thời khóa nút `Tạm dừng`.
