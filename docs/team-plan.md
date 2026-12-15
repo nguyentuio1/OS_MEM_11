@@ -6,7 +6,7 @@ Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo v
 |---|---------|--------|------|--------|
 | 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | | | |
 | 2 | Thuật toán lõi (allocator) | Trần Nguyễn | 079207050355 | @nguyent790355-lang |
-| 3 | Chỉ số, so sánh & hiệu năng | | | |
+| 3 | Chỉ số, so sánh & hiệu năng |Trần Đức Khang |060207009336 |@tranduckhangne-design |
 | 4 | GUI & trực quan hóa | | | |
 | 5 | Dữ liệu CSV, kiểm thử & tài liệu | Lưu Thiện Nhân | 080207000697 | nhanthienluu01012000-lab |
 
