@@ -61,7 +61,7 @@ Phù hợp với quyết định kỹ thuật của nhóm (Python 3 trên Window
 | +----------------------------------------------------------------------------------------------+ |
 | +-- ĐIỀU KHIỂN MÔ PHỎNG -----------------------------------------------------------------------+ |
 | | [|< Đặt lại]  [>| Bước tiếp]  [>> Chạy hết]  [|| Tạm dừng]   Tốc độ: [---o------] 500ms/bước | |
-| | Tiến độ: Step 4 / 12   | Sự kiện hiện tại: Step 4: ALLOC P3 128 -> OK (start=256, size=128) | |
+| | Tiến độ: Step 4 / 12   | Sự kiện hiện tại: Step 4: ALLOC P3 256 -> OK (start=256, size=256) | |
 | |                                                              [Xuất Trace CSV] [Xuất Summary] | |
 | +----------------------------------------------------------------------------------------------+ |
 ```
@@ -87,21 +87,21 @@ Phù hợp với quyết định kỹ thuật của nhóm (Python 3 trên Window
 
 ```text
 +-- MEMORY MAP [0 .. 1024 KB] -------------------------------------------------------------------+
-| 0         128       256            384                  640                               1024 |
-| +---------+---------+--------------+--------------------+------------------------------------+ |
-| |   P1    |  FREE   |      P3      |        FREE        |                FREE                | |
-| |  128KB  |  128KB  | 124KB (+4IF) |       256KB        |               384KB                | |
-| +---------+---------+--------------+--------------------+------------------------------------+ |
+| 0         128       256            512                                                    1024 |
+| +---------+---------+--------------+-----------------------------------------------------------+ |
+| |  FREE   |   P2    |      P3      |                           FREE                            | |
+| |  128KB  |  128KB  |    256KB     |                          512KB                            | |
+| +---------+---------+--------------+-----------------------------------------------------------+ |
 | Chú thích: [■ Đã cấp phát]  [□ Hố trống (FREE)]  [▨ Internal Frag]  [▣ Khối vừa thao tác]       |
-| Chi tiết block đang chọn: Start = 256 KB | Size = 128 KB | Trạng thái = ALLOC (P3, xin 124 KB)   |
+| Chi tiết block đang chọn: Start = 256 KB | Size = 256 KB | Trạng thái = ALLOC (P3, xin 256 KB)   |
 +--------------------------------------------------------------------------------------------------+
 | +-- DANH SÁCH BLOCK HIỆN TẠI -----------------+ +-- NHẬT KÝ SỰ KIỆN (TRACE LOG) ---------------+ |
 | | Start | Size | Trạng thái | PID | Int.Frag  | | Step | Op    | PID | Size | Kết quả | Start  | |
 | |-------|------|------------|-----|---------- | |------|-------|-----|------|---------|--------| |
-| | 0     | 128  | ALLOC      | P1  | 0         | | 1    | ALLOC | P1  | 128  | OK      | 0      | |
-| | 128   | 128  | FREE       | -   | 0         | | 2    | ALLOC | P2  | 128  | OK      | 128    | |
-| | 256   | 128  | ALLOC      | P3  | 4         | | 3    | FREE  | P2  | -    | OK      | 128    | |
-| | 384   | 640  | FREE       | -   | 0         | | 4    | ALLOC | P3  | 124  | OK      | 256    | |
+| | 0     | 128  | FREE       | -   | 0         | | 1    | ALLOC | P1  | 128  | OK      | 0      | |
+| | 128   | 128  | ALLOC      | P2  | 0         | | 2    | ALLOC | P2  | 128  | OK      | 128    | |
+| | 256   | 256  | ALLOC      | P3  | 0         | | 3    | FREE  | P1  | -    | OK      | 0      | |
+| | 512   | 512  | FREE       | -   | 0         | | 4    | ALLOC | P3  | 256  | OK      | 256    | |
 | +---------------------------------------------+ +----------------------------------------------+ |
 ```
 
@@ -128,12 +128,12 @@ Phù hợp với quyết định kỹ thuật của nhóm (Python 3 trên Window
 | +-------------------------------+------------------+-------------------------------------------+ |
 | | Chỉ số                        | Giá trị          | Giải thích / Công thức                    | |
 | +-------------------------------+------------------+-------------------------------------------+ |
-| | Free total                    | 768 KB           | Tổng kích thước các hố trống              | |
-| | Largest free block            | 640 KB           | Kích thước hố trống lớn nhất              | |
-| | External fragmentation        | 16.67% (0.1667)  | 1 - largest_free / free_total             | |
+| | Free total                    | 640 KB           | Tổng kích thước các hố trống              | |
+| | Largest free block            | 512 KB           | Kích thước hố trống lớn nhất              | |
+| | External fragmentation        | 20.00% (0.2000)  | 1 - largest_free / free_total             | |
 | | Số hố (Hole count)            | 2                | Số lượng block FREE hiện có               | |
-| | Internal fragmentation        | 4 KB             | Tổng (block_cấp_phát - size_xin)          | |
-| | Utilization                   | 25.00%           | used / memory_size                        | |
+| | Internal fragmentation        | 0 KB             | Tổng (block_cấp_phát - size_xin)          | |
+| | Utilization                   | 37.50%           | used / memory_size                        | |
 | | Alloc fail count              | 0                | Số lần ALLOC trả về FAIL_NO_SPACE         | |
 | +-------------------------------+------------------+-------------------------------------------+ |
 +--------------------------------------------------------------------------------------------------+
@@ -165,7 +165,7 @@ Phù hợp với quyết định kỹ thuật của nhóm (Python 3 trên Window
 | +----------------------------------------------------------------------------------------------+ |
 | +-- MEMORY MAP TRẠNG THÁI CUỐI CÙNG CỦA 3 CHIẾN LƯỢC ------------------------------------------+ |
 | | First-Fit: [  P1  ][FREE][  P3  ][  P4  ][   FREE   ][  P5  ][     FREE     ]                | |
-| | Best-Fit:  [  P1  ][  P4  ][  P3  ][  P5  ][         FREE         ][ FREE  ]                 | |
+| | Best-Fit:  [  P1  ][  P4  ][FREE][  P3  ][  P5  ][          FREE          ]                 | |
 | | Worst-Fit: [  P1  ][FREE][  P3  ][FREE][  P4  ][FREE][  P5  ][    FREE     ]                 | |
 | +----------------------------------------------------------------------------------------------+ |
 | Nhận xét nhanh: Chiến lược ít phân mảnh ngoại nhất: Best-Fit (16.67%) | Ít fail nhất: First/Best |
