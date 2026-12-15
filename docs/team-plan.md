@@ -4,7 +4,7 @@ Nhóm có 5 thành viên. Mỗi người cập nhật hàng của mình bằng m
 
 | # | Vai trò | Họ tên | MSSV | GitHub |
 |---|---------|--------|------|--------|
-| 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | | | |
+| 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | Trịnh Bình An | 079207039266 | [@nguyentuio1](https://github.com/nguyentuio1) |
 | 2 | Thuật toán lõi (allocator) | Trần Nguyễn | 079207050355 | @nguyent790355-lang |
 | 3 | Chỉ số, so sánh & hiệu năng |Trần Đức Khang |060207009336 |@tranduckhangne-design |
 | 4 | GUI & trực quan hóa | Nguyễn Duy Hưng | 079207028088 | hungndemail-collab |
