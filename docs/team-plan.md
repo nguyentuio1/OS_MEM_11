@@ -1,6 +1,6 @@
 # Phân công nhóm 11 — OS_MEM_11
 
-Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo vai.
+Nhóm có 5 thành viên. Mỗi người cập nhật hàng của mình bằng một PR riêng vào `dev`.
 
 | # | Vai trò | Họ tên | MSSV | GitHub |
 |---|---------|--------|------|--------|
@@ -12,51 +12,57 @@ Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo v
 
 ## Trách nhiệm theo vai
 
-**1. Trưởng nhóm** — tạo repo/milestone/issue, duyệt PR, viết `docs/progress/week-XX.md`, chốt đặc tả,
-ghép các module, phụ trách phần "Quản lý nhóm & đóng góp" của báo cáo, nhắc deadline.
+**1. Trưởng nhóm** quản lý kho mã nguồn, đặt mốc tiến độ, phân công và duyệt PR vào `dev`.
+Trưởng nhóm chốt đặc tả, tích hợp các mô-đun, nhắc hạn và cập nhật `docs/progress/week-XX.md`
+mỗi tuần. Trong báo cáo, trưởng nhóm tổng hợp cách quản lý và đóng góp của từng thành viên.
 
-**2. Thuật toán lõi** — `src/core/`: mô hình block (start, size, pid|free), `allocate()` với First/Best/Worst-Fit,
-`free()` + gộp (coalesce) hố liền kề, tie-breaking, lỗi (không đủ chỗ, pid trùng, free pid không tồn tại).
-Viết pseudocode/flowchart cho Q2. Core **không import GUI**.
+**2. Thuật toán lõi** xây dựng mô hình khối nhớ trong `src/core/`. Hàm `allocate()` chọn hố
+theo First-Fit, Best-Fit hoặc Worst-Fit. Hàm `free()` giải phóng vùng nhớ và gộp các hố
+liền kề. Phần này xử lý trường hợp nhiều hố bằng nhau, thiếu chỗ, trùng mã tiến trình
+hoặc giải phóng mã không tồn tại. Viết mã giả và lưu đồ cho Q2. Lõi chạy độc lập với giao diện.
 
-**3. Chỉ số & hiệu năng** — `src/core/metrics.py`: external fragmentation, largest free block, số hố, utilization,
-số lần alloc thất bại, internal fragmentation (nếu dùng min_split/đơn vị cấp phát), so sánh 3 chiến lược
-trên cùng bộ sự kiện; benchmark & stress test (N sự kiện tăng dần), phân tích độ phức tạp (Q5).
+**3. Chỉ số và hiệu năng** tính tổng dung lượng trống, kích thước hố lớn nhất, số hố,
+tỷ lệ sử dụng bộ nhớ, số lần cấp phát thất bại và mức phân mảnh nội, ngoại trong
+`src/core/metrics.py`. So sánh ba chiến lược trên cùng bộ sự kiện, tăng dần số sự kiện
+để đo hiệu năng và kiểm thử tải, rồi phân tích độ phức tạp cho Q5.
 
-**4. GUI** — `src/gui/`: nhập/chọn CSV, chọn chiến lược, chạy từng bước / chạy hết, vẽ memory map theo từng bước,
-bảng chỉ số, màn hình so sánh 3 chiến lược, nút xuất CSV. Không để logic thuật toán trong GUI.
+**4. Giao diện đồ họa (GUI)** xây dựng các màn hình trong `src/gui/`. Người dùng chọn
+tệp CSV và chiến lược, chạy từng bước hoặc toàn bộ, xem bản đồ bộ nhớ, so sánh chỉ số
+giữa ba chiến lược và xuất kết quả. Giao diện lấy kết quả từ lõi thuật toán.
 
-**5. Dữ liệu & kiểm thử** — `src/io/` đọc/kiểm tra/ghi CSV (báo lỗi rõ dòng nào sai), `tests/` (pytest):
-oracle tính tay độc lập GUI, test thường/biên/dễ sai, input rỗng/không hợp lệ, expected-vs-actual;
-README, bảng nguồn tham khảo (≥4), khai báo AI, khung báo cáo.
+**5. Dữ liệu, kiểm thử và tài liệu** đọc, kiểm tra và ghi CSV trong `src/io/`, báo rõ
+dòng có lỗi. Viết các ca kiểm thử bằng pytest trong `tests/` và đối chiếu kết quả thực tế
+với kết quả tính tay. Bao phủ trường hợp thông thường, trường hợp biên, lỗi dễ bỏ sót
+và dữ liệu rỗng hoặc sai định dạng. Chuẩn bị README, ít nhất bốn nguồn tham khảo,
+khai báo sử dụng AI và khung báo cáo.
 
-## Review chéo (đề xuất)
+## Đề xuất rà soát chéo
 
-| Người viết | Người review |
+| Người viết | Người rà soát |
 |-----------|--------------|
-| 2 (core) | 5 (test) |
-| 3 (metrics) | 2 |
-| 4 (GUI) | 1 |
-| 5 (io/test) | 3 |
-| 1 (tích hợp/docs) | 4 |
+| 2. Thuật toán | 5. Kiểm thử |
+| 3. Chỉ số | 2. Thuật toán |
+| 4. Giao diện | 1. Trưởng nhóm |
+| 5. Dữ liệu và kiểm thử | 3. Chỉ số |
+| 1. Tích hợp và tài liệu | 4. Giao diện |
 
 ## Lộ trình 8 tuần
 
 | Tuần | Mục tiêu | Phụ trách chính |
 |------|----------|-----------------|
-| 1 | Chốt đặc tả, phân vai, repo, issue/milestone | 1 (cả nhóm đọc spec) |
-| 2 | Mô hình + pseudocode + test plan + định nghĩa CSV | 2, 5 |
-| 3–4 | Lõi thuật toán + metrics + unit test | 2, 3, 5 |
-| 5 | GUI, đọc/ghi CSV, memory map | 4, 5 |
-| 6 | Kiểm thử đúng đắn + stress/performance | 3, 5 |
-| 7 | Hoàn thiện, review chéo, sửa lỗi, dọn repo | tất cả |
-| 8 | Báo cáo, video demo công khai, bảo vệ | 1 + tất cả |
+| 1 | Chốt đặc tả, phân vai, lập kho mã nguồn và các mốc công việc | 1 và cả nhóm |
+| 2 | Xây dựng mô hình, mã giả, kế hoạch kiểm thử và quy định về CSV | 2, 5 |
+| 3–4 | Lập trình lõi, tính các chỉ số và kiểm thử đơn vị | 2, 3, 5 |
+| 5 | Làm giao diện, đọc và ghi CSV, vẽ bản đồ bộ nhớ | 4, 5 |
+| 6 | Kiểm tra tính đúng đắn, kiểm thử tải và đo hiệu năng | 3, 5 |
+| 7 | Rà soát chéo, sửa lỗi và sắp xếp kho mã nguồn | Cả nhóm |
+| 8 | Nộp báo cáo, công bố video minh họa và bảo vệ | Cả nhóm |
 
-## Checklist Tuần 1 (theo đề bài)
+## Danh sách công việc tuần 1
 
-- [x] Chọn đề tài: OS_MEM_11 (First/Best/Worst-Fit)
-- [ ] Mỗi người điền thông tin vào bảng trên và được thêm làm collaborator
-- [ ] Chốt ngôn ngữ + thư viện GUI (đề xuất: Python + Tkinter + pytest)
-- [ ] Đọc xong `docs/spec.md`, góp ý/chốt giả định
-- [ ] Tạo milestone Tuần 2–8 và issue cho Tuần 2
-- [ ] Đọc slide Chapter 03 (contiguous allocation) + giáo trình, ghi nguồn
+- [x] Chọn đề tài OS_MEM_11 (First-Fit, Best-Fit và Worst-Fit)
+- [ ] Mỗi người điền thông tin vào bảng trên và nhận lời mời cộng tác
+- [x] Chốt Python 3, Tkinter và pytest theo [đặc tả](spec.md#7-các-quyết-định-kỹ-thuật-đã-chốt)
+- [ ] Đọc `docs/spec.md`, góp ý và thống nhất các giả định
+- [x] Tạo các mốc tuần 2–8 và [đầu việc tuần 2](https://github.com/nguyentuio1/OS_MEM_11/milestone/2)
+- [ ] Đọc bài giảng chương 3 về cấp phát liên tục và giáo trình, ghi lại nguồn

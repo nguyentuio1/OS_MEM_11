@@ -1,5 +1,5 @@
 ---
-name: Task
+name: Công việc của nhóm
 about: Một đầu việc của nhóm
 labels: task
 ---
@@ -8,7 +8,7 @@ labels: task
 
 **Người phụ trách**
 
-**File liên quan**
+**Tệp liên quan**
 
-**Điều kiện hoàn thành (Done when)**
+**Điều kiện hoàn thành**
 - [ ]
