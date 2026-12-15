@@ -6,7 +6,7 @@ Nhóm 5 người. Điền tên/MSSV/GitHub vào bảng, rồi giao việc theo v
 |---|---------|--------|------|--------|
 | 1 | Trưởng nhóm / quản lý tiến độ / tích hợp | | | |
 | 2 | Thuật toán lõi (allocator) | | | |
-| 3 | Chỉ số, so sánh & hiệu năng |Trần Đức Khang | 060207009336 |tranduckhangne@gmail.com |
+| 3 | Chỉ số, so sánh & hiệu năng | | | |
 | 4 | GUI & trực quan hóa | | | |
 | 5 | Dữ liệu CSV, kiểm thử & tài liệu | | | |
 

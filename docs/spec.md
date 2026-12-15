@@ -101,4 +101,4 @@ tests/    test_allocator.py  test_metrics.py  test_io.py  test_oracle_*.py
 1. Ngôn ngữ/GUI: Python + Tkinter (đề xuất) hay C#/Java?
 2. Có làm compaction không?
 3. Đơn vị cấp phát cố định (để có internal fragmentation "thật") hay chỉ dùng `min_split`?
-  -[Đã chốt] Dùng min_split để tính internal fragmentation.
+  
