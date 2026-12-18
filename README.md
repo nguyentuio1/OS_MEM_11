@@ -6,8 +6,8 @@ Bài tập lập trình giải thuật Hệ điều hành — Nhóm 11, đề t�
 Người dùng có thể xem bản đồ bộ nhớ (memory map) sau từng bước và so sánh
 mức phân mảnh nội, phân mảnh ngoại của First-Fit, Best-Fit và Worst-Fit.
 
-> **Tuần 1** · Nhóm đang hoàn thiện [đặc tả](docs/spec.md) và [phân công](docs/team-plan.md).
-> Theo dõi [tiến độ tuần 1](docs/progress/week-01.md). Chưa có bản chạy được.
+> **Tuần 2** · Nhóm đang hoàn thiện [mô hình và mã giả](docs/spec.md) cùng [kế hoạch kiểm thử](https://github.com/nguyentuio1/OS_MEM_11/issues/15).
+> Xem [tiến độ tuần 1](docs/progress/week-01.md) và [công việc tuần 2](https://github.com/nguyentuio1/OS_MEM_11/milestone/2). Chưa có bản chạy được.
 
 ## Cấu trúc kho mã nguồn
 
@@ -19,6 +19,9 @@ output/     tệp CSV ghi kết quả từng bước và bảng tổng hợp
 report/     báo cáo (8–12 trang) và hình
 docs/       đặc tả, phân công, tiến độ hàng tuần (docs/progress/)
 ```
+
+[Tiến độ tuần 2](docs/progress/week-02.md) ghi kết quả đối chiếu 30 trạng thái bộ nhớ,
+các ca kiểm thử dự kiến và phần việc đang chờ duyệt.
 
 ## Công nghệ và môi trường
 
