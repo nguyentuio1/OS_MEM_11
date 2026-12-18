@@ -6,8 +6,8 @@ Bài tập lập trình giải thuật Hệ điều hành — Nhóm 11, đề t�
 Người dùng có thể xem bản đồ bộ nhớ (memory map) sau từng bước và so sánh
 mức phân mảnh nội, phân mảnh ngoại của First-Fit, Best-Fit và Worst-Fit.
 
-> **Tuần 1** · Nhóm đang hoàn thiện [đặc tả](docs/spec.md) và [phân công](docs/team-plan.md).
-> Theo dõi [tiến độ tuần 1](docs/progress/week-01.md). Chưa có bản chạy được.
+> **Tuần 2** · Nhóm đang hoàn thiện [mô hình và mã giả](docs/spec.md) cùng [kế hoạch kiểm thử](https://github.com/nguyentuio1/OS_MEM_11/issues/15).
+> Xem [tiến độ tuần 1](docs/progress/week-01.md) và [công việc tuần 2](https://github.com/nguyentuio1/OS_MEM_11/milestone/2). Chưa có bản chạy được.
 
 ## Cấu trúc kho mã nguồn
 
@@ -59,7 +59,7 @@ và ít nhất một người khác phê duyệt.
 
 | Công việc | Tạo nhánh từ | Nhánh làm việc | Đích PR |
 |---|---|---|---|
-| Tính năng, sửa lỗi, tài liệu | `dev` | `feat/*`, `fix/*`, `docs/*` | `dev` |
+| Tính năng, sửa lỗi, tài liệu | `dev` | `feat/5-giao-dien`, `fix/12-chon-ho`, `docs/15-ke-hoach` | `dev` |
 | Chuẩn bị bản phát hành | `dev` | `release/<phiên-bản>` | `main` |
 | Đồng bộ thay đổi sau phát hành | `main` | `main` | `dev` |
 
@@ -69,7 +69,7 @@ và ít nhất một người khác phê duyệt.
    git fetch origin
    git switch dev
    git pull --ff-only origin dev
-   git switch -c feat/gui-wireframe
+   git switch -c feat/5-giao-dien
    ```
 
 2. Viết commit theo [quy ước tiếng Việt](#quy-ước-commit-và-tiêu-đề-pr) bên dưới.
@@ -84,17 +84,50 @@ gắn thẻ phiên bản trên `main` và mở PR đồng bộ về `dev` nếu 
 
 ## Quy ước commit và tiêu đề PR
 
-Giữ tiền tố Conventional Commits `type(scope):` hoặc `type:`. Viết phần mô tả
-và nội dung giải thích bằng **tiếng Việt có dấu**. Bắt đầu mô tả bằng động từ
-và nêu rõ thay đổi. Giữ nguyên tên thuật toán, định danh trong mã và tên tệp.
+Mỗi nhánh công việc gắn với một **issue chính**. Lấy số trên trang Issues của
+kho này. Ví dụ, [issue #12](https://github.com/nguyentuio1/OS_MEM_11/issues/12)
+là việc lập bảng tính tay. Số PR do GitHub cấp riêng khi mở PR.
 
-```text
-feat(core): thêm thuật toán First-Fit
-fix(core): gộp hai hố liền kề sau khi giải phóng bộ nhớ
-test(metrics): kiểm tra phân mảnh nội khi phần dư bằng ngưỡng
-docs(gui): phác thảo màn hình bản đồ bộ nhớ
+| Vị trí | Quy ước | Ví dụ |
+|---|---|---|
+| Nhánh | `feat/`, `fix/` hoặc `docs/` + số issue + dấu gạch ngang + mô tả ngắn, chữ thường không dấu | `docs/12-luu-do-cap-phat` |
+| Commit và tiêu đề PR | `type(scope): mô tả (#số-issue)` hoặc `type: mô tả (#số-issue)` | `docs(core): bổ sung lưu đồ cấp phát (#12)` |
+| Mô tả PR hoàn tất đầu việc | Ghi từ khóa đóng ở một dòng riêng để GitHub tự đóng issue khi gộp vào `dev` | `Closes #12` |
+| Mô tả PR làm một phần | Ghi tham chiếu ở một dòng riêng và nêu phần còn lại | `Refs #8` |
+
+Giữ tiền tố Conventional Commits bằng tiếng Anh. Viết mô tả và phần giải thích
+bằng **tiếng Việt có dấu**, bắt đầu mô tả bằng động từ. Giữ nguyên tên thuật toán,
+định danh và tên tệp. Số issue ở cuối tiêu đề commit phải khớp với nhánh và PR.
+
+```bash
+git switch -c docs/12-luu-do-cap-phat dev
+git add docs/allocator-trace.md
+git commit -m "docs(core): bổ sung lưu đồ cấp phát (#12)"
+git push -u origin HEAD
 ```
 
-Khi dùng **Squash and merge** vào `dev`, GitHub lấy tiêu đề PR làm tiêu đề
-commit. Trước khi gộp, kiểm tra lại tiếng Việt và giữ các dòng ghi công đồng tác giả.
-Với commit đã đẩy trước khi áp dụng quy ước, chỉ cần chuẩn hóa tiêu đề PR.
+### Liên kết PR với issue
+
+Trong mô tả PR, ghi thay đổi, cách kiểm tra và một dòng liên kết như ví dụ sau.
+
+```text
+Bổ sung lưu đồ ALLOC và FREE cùng bảng tính tay cho ba chiến lược.
+Đã kiểm tra tổng kích thước bằng 100 KB sau từng bước của events_basic.csv.
+
+Closes #12
+```
+
+- `Fixes #12` và `Resolves #12` cũng có tác dụng đóng như `Closes #12`.
+  Chỉ ghi số issue trong tiêu đề commit sẽ tạo tham chiếu và giữ issue mở.
+- Với việc chung như #8, mỗi người dùng `Refs #8`. Chỉ đóng việc chung khi đủ các phần.
+  Không dùng từ khóa đóng trong commit của PR làm một phần.
+- Khi **Squash and merge**, giữ mã issue trong tiêu đề tiếng Việt. GitHub có thể
+  thêm số PR phía sau. Giữ các dòng ghi công đồng tác giả. Kiểm tra lại checklist
+  và trạng thái issue sau khi gộp.
+- Áp dụng từ lúc mở [#27](https://github.com/nguyentuio1/OS_MEM_11/issues/27)
+  ngày 18/12/2026. PR mở trước mốc này được giữ tên nhánh. Với PR còn mở, cập nhật
+  tiêu đề, mô tả và dùng mã issue cho commit mới. Giữ nguyên lịch sử đã đẩy.
+  Commit gộp nhánh, PR phát hành và đồng bộ `main` về `dev` được miễn quy tắc mã issue.
+
+Bot nhắc lỗi quy ước trên PR của thành viên và yêu cầu sửa nếu phát hiện lỗi
+nội dung. Trưởng nhóm kiểm tra PR của mình và nhờ thành viên khác duyệt.
