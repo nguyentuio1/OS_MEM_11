@@ -1,6 +1,6 @@
 # Tuần 2 — Mô hình bộ nhớ và kế hoạch kiểm thử
 
-**Đối chiếu ngày 18/12/2026.** Cả 30 bản đồ tính tay khớp với phép mô phỏng
+**Đối chiếu mô hình ngày 18/12/2026.** Cả 30 bản đồ tính tay khớp với phép mô phỏng
 độc lập. Bước 5 là lần đầu vị trí cấp phát khác nhau. Nhóm chưa có bản chạy
 của lõi để ghi kết quả kiểm thử thực tế.
 
@@ -12,7 +12,7 @@ của lõi để ghi kết quả kiểm thử thực tế.
 | Nguyên | [#12](https://github.com/nguyentuio1/OS_MEM_11/issues/12) · Lưu đồ và bảng tính tay | [PR #24](https://github.com/nguyentuio1/OS_MEM_11/pull/24) có 2 lưu đồ và 30 trạng thái. Chờ duyệt. |
 | Khang | [#13](https://github.com/nguyentuio1/OS_MEM_11/issues/13) · Bảy chỉ số | [PR #25](https://github.com/nguyentuio1/OS_MEM_11/pull/25) có kết quả mẫu và ca biên. Chờ duyệt. |
 | Hưng | [#14](https://github.com/nguyentuio1/OS_MEM_11/issues/14) · Thiết kế giao diện | Đã gộp [PR #22](https://github.com/nguyentuio1/OS_MEM_11/pull/22) vào `dev`. |
-| Nhân | [#15](https://github.com/nguyentuio1/OS_MEM_11/issues/15) · Định dạng CSV và kế hoạch kiểm thử | Chưa có PR. Cần bổ sung bảng ca kiểm thử và chốt định dạng xuất. |
+| Nhân | [#15](https://github.com/nguyentuio1/OS_MEM_11/issues/15) · Định dạng CSV và kế hoạch kiểm thử | [PR #32](https://github.com/nguyentuio1/OS_MEM_11/pull/32) có đặc tả CSV và 11 ca kiểm thử. Đã rà soát bản `479b523`, chờ duyệt. |
 
 ## Đối chiếu ba chiến lược
 
@@ -59,7 +59,25 @@ phủ kín `[0, 100)` theo thứ tự, không chồng lấn và không có hai h
 
 ## Rà soát yêu cầu kiểm thử
 
-Các mốc dưới đây dùng để kiểm tra kế hoạch của #15 khi có PR. Mỗi dòng bắt đầu
+Đã đối chiếu [kế hoạch của Nhân](https://github.com/nguyentuio1/OS_MEM_11/blob/479b5230c8b61a256bf831bb47d6211e9aafbb65/docs/test-plan.md) với mô hình.
+Cả 11 ca đều có đầu vào, kết quả mong đợi, cột thực tế để trống và trạng thái **Chưa chạy**.
+
+| Nhóm ca | Kết quả rà soát |
+|---|---|
+| Q3-01 đến Q3-03 | Khớp bản đồ First-Fit ở bước 10. Phần dư đúng 2 KB tạo hố mới. Hai hố bằng nhau tại 0 và 30 thì chọn 0. |
+| CORE-04 đến CORE-07 | Khi trả P2, gộp hai phía thành hố 40 KB. Trùng PID và trả PID lạ giữ nguyên bản đồ. Hai hố 15 KB không cấp được khối 20 KB. |
+| E2E-08 và E2E-09 | Từ chối toàn bộ tệp rỗng hoặc sai định dạng. Giá trị `FREE` dành riêng cho hố trống nên không thể dùng làm PID. |
+| E2E-10 | Đối chiếu địa chỉ P4 ở bước 5 và kết quả cuối ở bước 10 với bảng trên. Nhật ký có 12 cột và bảng tổng hợp có 8 cột. |
+| E2E-11 | Chuỗi 5 lệnh cho kết quả `OK → ERR_DUP_PID → ERR_UNKNOWN_PID → FAIL_NO_SPACE → OK`. Cuối cùng còn một hố 100 KB và đúng một lần thiếu chỗ. |
+
+[Đặc tả CSV ở PR #32](https://github.com/nguyentuio1/OS_MEM_11/blob/479b5230c8b61a256bf831bb47d6211e9aafbb65/docs/spec.md#4-định-dạng-csv)
+quy định để trống kích thước yêu cầu khi giải phóng và hai trường địa chỉ, kích thước khối khi gặp lỗi sự kiện.
+Tỷ lệ phân mảnh ngoại có thể làm tròn thành `1.0000` trong CSV. Kế hoạch thử tải dùng hạt giống 42,
+ba cỡ 1.000, 10.000 và 100.000 sự kiện, đo riêng phần lõi và lấy trung vị 5 lượt.
+
+### Tám ví dụ đối chiếu của trưởng nhóm
+
+Các ví dụ dưới đây bổ sung cho 11 ca của #15. Mỗi dòng bắt đầu
 từ 100 KB trống, trừ khi ghi rõ bước có sẵn. Dùng First-Fit nếu không nêu chiến lược.
 **Tất cả đều chưa chạy trên ứng dụng.** Để trống cột kết quả thực tế trong kế hoạch
 cho đến khi có bản chạy.
@@ -77,10 +95,8 @@ cho đến khi có bản chạy.
 
 ## Việc còn lại và tuần 3
 
-1. Rà soát và gộp các PR đang chờ vào `dev`. Khi có PR cho issue #15, đối chiếu tên cột,
-   đơn vị, cách làm tròn và trường để trống của tệp đầu vào, nhật ký từng bước và bảng tổng hợp.
-2. Hoàn tất môi trường pytest ở [#6](https://github.com/nguyentuio1/OS_MEM_11/issues/6) và nguồn tham khảo, khai báo AI ở [#7](https://github.com/nguyentuio1/OS_MEM_11/issues/7).
-   Kế hoạch #15 cần nêu cách tái lập thử tải với cùng hạt giống và đo riêng phần lõi.
+1. Duyệt và gộp các PR còn mở vào `dev`. Kiểm tra lại mục 4 khi ghép [PR #31](https://github.com/nguyentuio1/OS_MEM_11/pull/31) và PR #32 vì cả hai đều mô tả lỗi CSV.
+2. Test mẫu ở PR #31 đã chạy đạt với pytest. Đây mới là kiểm tra môi trường. [PR #30](https://github.com/nguyentuio1/OS_MEM_11/pull/30) có danh mục nguồn và phần khai báo AI của Nhân. Mỗi thành viên cần bổ sung phần mình đã kiểm chứng.
 3. Tuần 3 bắt đầu lập trình lõi cấp phát và hàm tính chỉ số. Dùng các bảng đã duyệt
    để viết kiểm thử đơn vị. Kiểm tra luồng đọc CSV, mô phỏng và xuất kết quả khi đủ các mô-đun.
 
