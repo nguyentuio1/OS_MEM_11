@@ -1,4 +1,4 @@
-# Đặc tả OS_MEM_11 — Tuần 1
+# Đặc tả OS_MEM_11
 
 ## 1. Bài toán và mô hình (Q1)
 
@@ -14,6 +14,39 @@ Trạng thái = danh sách block sắp tăng dần theo địa chỉ, mỗi bloc
 
 Hai sự kiện đầu vào là `ALLOC pid size` để xin cấp phát một vùng liên tục
 và `FREE pid` để trả lại vùng nhớ.
+
+### Bản đồ bộ nhớ trước và sau khi giải phóng P2
+
+Với [cấu hình mẫu](../input/memory_config.csv), bộ nhớ có 100 KB và ngưỡng
+tách là 2 KB. Ba dòng đầu của [tệp sự kiện](../input/events_basic.csv)
+lần lượt cấp 10, 20 và 15 KB cho P1, P2 và P3. Mỗi lần chỉ có một hố
+để chọn nên cả ba chiến lược cho cùng bản đồ.
+
+```text
+Địa chỉ (KB) tăng từ trái sang phải
+             0       10              30          45                                          100
+             |-------|---------------|-----------|-------------------------------------------|
+Sau bước 3   | P1 10 |     P2 20     |   P3 15   |                  FREE 55                  |
+             |-------|---------------|-----------|-------------------------------------------|
+Sau bước 4   | P1 10 |    FREE 20    |   P3 15   |                  FREE 55                  |
+             |-------|---------------|-----------|-------------------------------------------|
+```
+
+Mỗi ô ghi mã tiến trình hoặc `FREE` và kích thước tính bằng KB. Đoạn
+`[10, 30)` gồm các địa chỉ từ 10 đến 29. Lệnh `FREE P2` ở bước 4 chỉ
+thay đổi ô này.
+
+| Thời điểm | `start` (KB) | `size` (KB) | `pid` | `requested_size` (KB) |
+|---|---:|---:|---|---:|
+| Trước khi giải phóng | 10 | 20 | P2 | 20 |
+| Sau khi giải phóng | 10 | 20 | FREE | 0 |
+
+`requested_size` lưu dung lượng tiến trình đã xin. Khi trả bộ nhớ,
+trường này về 0 và toàn bộ 20 KB trở thành dung lượng trống. Chỉ tính
+phân mảnh nội trên khối đang cấp phát. P3 vẫn chiếm `[30, 45)`, nên hai
+hố 20 KB và 55 KB nằm cách nhau. Tổng trống là 75 KB nhưng yêu cầu liên tục
+lớn nhất lúc này là 55 KB. Chính hai hố này dẫn đến lựa chọn khác nhau
+khi P4 xin 8 KB ở bước 5.
 
 ### Giả định của mô hình
 

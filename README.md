@@ -20,6 +20,9 @@ report/     báo cáo (8–12 trang) và hình
 docs/       đặc tả, phân công, tiến độ hàng tuần (docs/progress/)
 ```
 
+[Tiến độ tuần 2](docs/progress/week-02.md) ghi kết quả đối chiếu 30 trạng thái bộ nhớ,
+các ca kiểm thử dự kiến và phần việc đang chờ duyệt.
+
 ## Công nghệ và môi trường
 
 Nhóm dùng **Python 3, Tkinter và pytest**.
