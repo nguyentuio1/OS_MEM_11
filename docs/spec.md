@@ -139,43 +139,126 @@ Tính tay 7 chỉ số tại bước này:
 
 ## 4. Định dạng CSV
 
-### Cấu hình bộ nhớ
+### Quy tắc chung
 
-Tệp `input/memory_config.csv` có hai cột `param,value`. Dung lượng bộ nhớ
-(`memory_size`) là số nguyên dương, tính bằng KB. Ngưỡng tách hố (`min_split`)
-là số nguyên từ 1 trở lên, mặc định là 1 KB.
+- CSV dùng dấu phẩy làm dấu phân cách, mã hóa UTF-8 (có hoặc không có BOM).
+  Tên header, thứ tự cột và số cột phải khớp chính xác với schema bên dưới.
+- Dòng đầu là header. Một dòng dữ liệu phải có đủ số trường; không được thiếu
+  hoặc thừa trường. Bỏ khoảng trắng ở đầu/cuối giá trị trước khi kiểm tra; PID
+  sau khi bỏ khoảng trắng phải không rỗng. Dấu phẩy trong giá trị phải được
+  đặt trong dấu ngoặc kép theo quy tắc CSV.
+- Tệp rỗng, chỉ có header mà không có dữ liệu, header sai và bản ghi rỗng đều
+  không hợp lệ. Dòng trắng trong nội dung được báo như một bản ghi lỗi;
+  ký tự xuống dòng cuối tệp không tạo thêm bản ghi.
+- Khi nạp/kiểm tra tệp, lỗi được báo theo dạng `tên_tệp:dòng: lý do`. Lỗi
+  header và tệp rỗng dùng dòng 1; lỗi bản ghi dùng số dòng vật lý trong tệp.
+  Lỗi trùng giá trị báo dòng xuất hiện sau; lỗi thiếu dòng/tham số bắt buộc
+  báo ở dòng ngay sau dòng cuối của tệp.
+  Từ chối toàn bộ tệp, không nạp một phần và không làm đổi dữ liệu/trạng thái
+  mô phỏng đang có. Lỗi ghi tệp output được báo kèm đường dẫn; không báo thành
+  lỗi một dòng dữ liệu.
 
-### Sự kiện đầu vào
+### Cấu hình bộ nhớ — `input/memory_config.csv`
 
-Mỗi dòng của `input/events_*.csv` mô tả một sự kiện. Giữ nguyên thứ tự cột `step,op,pid,size`.
+Header chính xác là `param,value`. `memory_size` phải xuất hiện đúng một lần;
+`min_split` có thể xuất hiện tối đa một lần và mặc định là 1 KB nếu bị bỏ qua.
+Thứ tự hai tham số không quan trọng và không chấp nhận tham số khác.
 
-| Cột | Ý nghĩa | Điều kiện |
+| Cột | Kiểu / đơn vị | Quy tắc |
 |---|---|---|
-| `step` | Số thứ tự bước | Số nguyên tăng dần, bắt đầu từ 1 |
-| `op` | Thao tác | `ALLOC` để cấp phát hoặc `FREE` để giải phóng |
-| `pid` | Mã tiến trình | Chuỗi không rỗng |
-| `size` | Dung lượng yêu cầu, tính bằng KB | Số nguyên dương với `ALLOC`, để trống với `FREE` |
+| `param` | Chuỗi định danh | Chỉ nhận `memory_size` hoặc `min_split`; `memory_size` bắt buộc, mỗi giá trị xuất hiện tối đa một lần. |
+| `value` | Số nguyên thập phân, KB | Không để trống, không có hậu tố đơn vị. `memory_size` phải lớn hơn 0; `min_split` phải từ 1 trở lên. |
 
-### Kết quả đầu ra
+Tệp mẫu có header và hai dòng dữ liệu. Tệp rỗng, thiếu `memory_size`, trùng
+tham số, tham số không biết, thiếu/thừa cột hoặc giá trị không phải số nguyên
+hợp lệ đều là lỗi định dạng và bị từ chối.
 
-Tệp `output/trace_<strategy>.csv` ghi một dòng cho mỗi bước, theo thứ tự cột sau.
+### Sự kiện đầu vào — `input/events_*.csv`
+
+Header chính xác và thứ tự cột là `step,op,pid,size`. Mỗi bản ghi là một sự
+kiện; tệp phải có ít nhất một bản ghi.
+
+| Cột | Kiểu / đơn vị | Quy tắc |
+|---|---|---|
+| `step` | Số nguyên, bước | Bắt đầu từ 1, tăng liên tiếp từng 1 và không lặp. |
+| `op` | Chuỗi enum | Chỉ nhận `ALLOC` hoặc `FREE` (phân biệt chữ hoa/thường). |
+| `pid` | Chuỗi | Bắt buộc với cả hai thao tác; không rỗng sau khi bỏ khoảng trắng. Giá trị `FREE` được dành riêng để ký hiệu hố trống, không được dùng làm PID và bị từ chối định dạng ở mọi thao tác. |
+| `size` | Số nguyên, KB | Bắt buộc và lớn hơn 0 với `ALLOC`; bắt buộc để trống với `FREE`. `0`, số âm và số thập phân không hợp lệ. |
+
+Sai header, thiếu/thừa cột, trường bắt buộc bị trống, kiểu/giá trị không hợp
+lệ, `step` không liên tiếp hoặc bản ghi rỗng là lỗi định dạng: từ chối toàn
+bộ file và báo tên file, dòng, lý do. Riêng `size > memory_size` vẫn đúng cú
+pháp CSV; đây là kết quả mô phỏng `FAIL_NO_SPACE`, không phải lỗi định dạng.
+
+### Trace — `output/trace_<strategy>.csv`
+
+Mỗi chiến lược ghi đúng một dòng cho mỗi sự kiện đã xử lý. Header chính xác:
 
 ```csv
 step,op,pid,size,result,block_start,block_size,free_total,largest_free,hole_count,external_frag,internal_frag
 ```
 
-Cột `result` ghi kết quả thao tác. Các giá trị gồm `OK` (thành công),
-`FAIL_NO_SPACE` (thiếu vùng trống liên tục), `ERR_DUP_PID` (mã tiến trình đã
-được cấp phát) và `ERR_UNKNOWN_PID` (không tìm thấy tiến trình để giải phóng).
+| Cột | Kiểu / đơn vị | Quy tắc và trường để trống |
+|---|---|---|
+| `step` | Số nguyên, bước | Sao chép số bước đầu vào. |
+| `op` | Enum `ALLOC` / `FREE` | Sao chép thao tác đầu vào. |
+| `pid` | Chuỗi | Sao chép PID đầu vào. |
+| `size` | Số nguyên, KB | Sao chép size; để trống với `FREE`. |
+| `result` | Enum | `OK`, `FAIL_NO_SPACE`, `ERR_DUP_PID` hoặc `ERR_UNKNOWN_PID`. |
+| `block_start` | Số nguyên, KB | Địa chỉ block bị tác động sau thao tác thành công; để trống nếu thao tác trả mã lỗi. |
+| `block_size` | Số nguyên, KB | Kích thước block bị tác động sau thao tác thành công (với `FREE`, sau khi gộp); để trống nếu thao tác trả mã lỗi. |
+| `free_total` | Số nguyên, KB | Tổng kích thước các hố sau bước. |
+| `largest_free` | Số nguyên, KB | Hố lớn nhất sau bước; bằng 0 nếu không còn hố. |
+| `hole_count` | Số nguyên, hố | Số hố sau bước. |
+| `external_frag` | Số thực, tỷ lệ lý thuyết `[0,1)` | Snapshot sau bước, xuất với 4 chữ số thập phân; giá trị đã làm tròn trong CSV thuộc `[0,1]` (ví dụ `0.99996` ghi thành `1.0000`); bằng `0.0000` khi `free_total = 0`. |
+| `internal_frag` | Số nguyên, KB | Tổng phân mảnh nội sau bước. |
 
-| Cột kết quả | Ý nghĩa |
-|---|---|
-| `block_start`, `block_size` | Địa chỉ bắt đầu và kích thước của khối nhớ |
-| `free_total`, `largest_free` | Tổng dung lượng trống và kích thước hố lớn nhất |
-| `hole_count` | Số hố trống |
-| `external_frag`, `internal_frag` | Tỷ lệ phân mảnh ngoại và dung lượng phân mảnh nội |
+Trace không có cột `utilization` và `alloc_fail_count`; hai chỉ số này được
+ghi trong bảng tổng hợp. Dòng trace vẫn được ghi khi thao tác hợp lệ về cú
+pháp nhưng thất bại về nghiệp vụ; các chỉ số snapshot phản ánh trạng thái
+không đổi sau thao tác đó.
 
-Tệp `output/summary.csv` tổng hợp các chỉ số cuối cùng của mỗi chiến lược trên một dòng.
+### Bảng tổng hợp — `output/summary.csv`
+
+Header chính xác:
+
+```csv
+strategy,free_total,largest_free,external_frag,hole_count,internal_frag,utilization,alloc_fail_count
+```
+
+Tệp có đúng ba dòng dữ liệu theo thứ tự `first_fit`, `best_fit`, `worst_fit`;
+GUI hiển thị lần lượt là First-Fit, Best-Fit, Worst-Fit.
+
+| Cột | Kiểu / đơn vị | Quy tắc và trường để trống |
+|---|---|---|
+| `strategy` | Enum | `first_fit`, `best_fit` hoặc `worst_fit`; không để trống. |
+| `free_total` | Số nguyên, KB | Giá trị snapshot sau sự kiện cuối. |
+| `largest_free` | Số nguyên, KB | Hố lớn nhất; bằng 0 nếu không còn hố. |
+| `external_frag` | Số thực, tỷ lệ lý thuyết `[0,1)` | Làm tròn 4 chữ số thập phân; giá trị đã làm tròn trong CSV thuộc `[0,1]` (ví dụ `0.99996` ghi thành `1.0000`); bằng `0.0000` nếu `free_total = 0`. |
+| `hole_count` | Số nguyên, hố | Số hố tại trạng thái cuối. |
+| `internal_frag` | Số nguyên, KB | Tổng phân mảnh nội tại trạng thái cuối. |
+| `utilization` | Số thực, tỷ lệ `[0,1]` | Làm tròn 4 chữ số thập phân. |
+| `alloc_fail_count` | Số nguyên, lần | Tổng tích lũy số lệnh `ALLOC` trả `FAIL_NO_SPACE`. |
+
+Không cột nào trong bảng tổng hợp được để trống. Nếu cần đọc/kiểm tra trace
+hoặc summary như một CSV, áp dụng cùng quy tắc header, số cột và báo lỗi theo
+dòng; output do chương trình sinh ra phải tuân thủ các schema này.
+
+### Lỗi định dạng và lỗi sự kiện
+
+Hai nhóm lỗi không được nhập làm một:
+
+1. **Lỗi định dạng CSV** xảy ra khi đọc file, ví dụ file rỗng, header sai,
+   thiếu/thừa cột, giá trị bắt buộc trống, `ALLOC` không có size dương, `FREE`
+   lại có size hoặc `step` sai. Không chạy mô phỏng và từ chối toàn bộ file;
+   GUI báo tên file, số dòng và lý do.
+2. **Lỗi nghiệp vụ của sự kiện** xảy ra khi một dòng đã hợp lệ về cú pháp
+   được thực thi: `ERR_DUP_PID`, `ERR_UNKNOWN_PID` hoặc `FAIL_NO_SPACE`
+   (bao gồm không có hố liên tục đủ lớn dù tổng dung lượng trống đủ). Đây là
+   kết quả hợp lệ của mô phỏng, không từ chối file và luôn được ghi thành dòng
+   trace với mã kết quả tương ứng. Trạng thái block không đổi; riêng
+   `FAIL_NO_SPACE` tăng `alloc_fail_count`, còn hai mã `ERR_*` không tăng chỉ số
+   này. GUI giữ bản đồ, hiện cảnh báo mã lỗi và tiếp tục bước sau.
 
 ### Danh sách lỗi input hợp lệ/không hợp lệ cần xử lý
 
