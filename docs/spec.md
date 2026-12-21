@@ -177,6 +177,20 @@ Cột `result` ghi kết quả thao tác. Các giá trị gồm `OK` (thành cô
 
 Tệp `output/summary.csv` tổng hợp các chỉ số cuối cùng của mỗi chiến lược trên một dòng.
 
+### Danh sách lỗi input hợp lệ/không hợp lệ cần xử lý
+
+| Trường hợp | Hợp lệ? | Cách xử lý |
+|---|---|---|
+| Header sự kiện đúng thứ tự `step,op,pid,size`, dòng có đủ 4 trường | Có | Đọc và xử lý sự kiện. |
+| Thiếu cột, sai tên/thứ tự header, hoặc dòng thiếu/thừa trường (thừa/thiếu dấu phẩy) | Không | Từ chối toàn bộ tệp, báo lỗi CSV và số dòng; giữ nguyên dữ liệu đã nạp trước đó. |
+| `size` của `ALLOC` là số nguyên dương | Có | Xử lý yêu cầu cấp phát. |
+| `size` của `ALLOC` âm, bằng 0, không phải số nguyên hoặc không phải số | Không | Từ chối toàn bộ tệp, báo lỗi dữ liệu và số dòng; giữ nguyên dữ liệu đã nạp trước đó. |
+| `size` của `FREE` để trống | Có | Xử lý yêu cầu giải phóng. |
+| `op` không phải `ALLOC` hoặc `FREE`, hoặc `pid` rỗng | Không | Từ chối toàn bộ tệp, báo lỗi dữ liệu và số dòng; giữ nguyên dữ liệu đã nạp trước đó. |
+| `ALLOC` với `pid` đang được cấp phát | CSV hợp lệ, thao tác thất bại | Ghi `ERR_DUP_PID` vào trace, giữ nguyên trạng thái và tiếp tục xử lý các dòng sau. |
+| `FREE` với `pid` chưa tồn tại hoặc đã giải phóng | CSV hợp lệ, thao tác thất bại | Ghi `ERR_UNKNOWN_PID` vào trace, giữ nguyên trạng thái và tiếp tục xử lý các dòng sau. |
+| Tệp rỗng hoặc chỉ có header, không có sự kiện | Không | Từ chối toàn bộ tệp, báo input không có sự kiện; giữ nguyên dữ liệu đã nạp trước đó. |
+
 ## 5. Kiến trúc dự kiến (Q4)
 
 ```
