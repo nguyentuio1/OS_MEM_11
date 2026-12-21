@@ -21,7 +21,7 @@
 
 ## 2. Khai báo sử dụng AI (AI Usage Declaration)
 
-Nhóm tuân thủ quy định liêm chính học thuật: chỉ sử dụng công cụ AI để hỗ trợ tra cứu cú pháp, gợi ý cấu trúc tài liệu/kiểm thử và rà soát lỗi; mọi mã nguồn và kết quả tính toán đều được thành viên kiểm chứng thủ công.
+Phần khai báo hiện tại chỉ ghi nhận công việc do Lưu Thiện Nhân (`Test/Docs`) thực hiện và cách cá nhân kiểm chứng. Bảng này đang được cập nhật; từng thành viên sẽ tự bổ sung công cụ AI đã sử dụng (ví dụ Codex, Gemini, GitHub Copilot), phạm vi công việc của mình và cách kiểm chứng thực tế.
 
 | Tuần | Thành viên | Công cụ AI sử dụng | Mục đích & Phạm vi sử dụng | Cách kiểm chứng của nhóm |
 |------|------------|-------------------|----------------------------|--------------------------|
