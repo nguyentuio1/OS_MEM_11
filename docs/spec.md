@@ -182,7 +182,7 @@ kiện; tệp phải có ít nhất một bản ghi.
 |---|---|---|
 | `step` | Số nguyên, bước | Bắt đầu từ 1, tăng liên tiếp từng 1 và không lặp. |
 | `op` | Chuỗi enum | Chỉ nhận `ALLOC` hoặc `FREE` (phân biệt chữ hoa/thường). |
-| `pid` | Chuỗi | Bắt buộc với cả hai thao tác; không rỗng sau khi bỏ khoảng trắng. |
+| `pid` | Chuỗi | Bắt buộc với cả hai thao tác; không rỗng sau khi bỏ khoảng trắng. Giá trị `FREE` được dành riêng để ký hiệu hố trống, không được dùng làm PID và bị từ chối định dạng ở mọi thao tác. |
 | `size` | Số nguyên, KB | Bắt buộc và lớn hơn 0 với `ALLOC`; bắt buộc để trống với `FREE`. `0`, số âm và số thập phân không hợp lệ. |
 
 Sai header, thiếu/thừa cột, trường bắt buộc bị trống, kiểu/giá trị không hợp
@@ -210,7 +210,7 @@ step,op,pid,size,result,block_start,block_size,free_total,largest_free,hole_coun
 | `free_total` | Số nguyên, KB | Tổng kích thước các hố sau bước. |
 | `largest_free` | Số nguyên, KB | Hố lớn nhất sau bước; bằng 0 nếu không còn hố. |
 | `hole_count` | Số nguyên, hố | Số hố sau bước. |
-| `external_frag` | Số thực, tỷ lệ `[0,1)` | Snapshot sau bước, xuất với 4 chữ số thập phân; bằng `0.0000` khi `free_total = 0`. |
+| `external_frag` | Số thực, tỷ lệ lý thuyết `[0,1)` | Snapshot sau bước, xuất với 4 chữ số thập phân; giá trị đã làm tròn trong CSV thuộc `[0,1]` (ví dụ `0.99996` ghi thành `1.0000`); bằng `0.0000` khi `free_total = 0`. |
 | `internal_frag` | Số nguyên, KB | Tổng phân mảnh nội sau bước. |
 
 Trace không có cột `utilization` và `alloc_fail_count`; hai chỉ số này được
@@ -234,7 +234,7 @@ GUI hiển thị lần lượt là First-Fit, Best-Fit, Worst-Fit.
 | `strategy` | Enum | `first_fit`, `best_fit` hoặc `worst_fit`; không để trống. |
 | `free_total` | Số nguyên, KB | Giá trị snapshot sau sự kiện cuối. |
 | `largest_free` | Số nguyên, KB | Hố lớn nhất; bằng 0 nếu không còn hố. |
-| `external_frag` | Số thực, tỷ lệ `[0,1)` | Làm tròn 4 chữ số thập phân; bằng `0.0000` nếu `free_total = 0`. |
+| `external_frag` | Số thực, tỷ lệ lý thuyết `[0,1)` | Làm tròn 4 chữ số thập phân; giá trị đã làm tròn trong CSV thuộc `[0,1]` (ví dụ `0.99996` ghi thành `1.0000`); bằng `0.0000` nếu `free_total = 0`. |
 | `hole_count` | Số nguyên, hố | Số hố tại trạng thái cuối. |
 | `internal_frag` | Số nguyên, KB | Tổng phân mảnh nội tại trạng thái cuối. |
 | `utilization` | Số thực, tỷ lệ `[0,1]` | Làm tròn 4 chữ số thập phân. |
