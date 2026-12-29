@@ -6,8 +6,9 @@ Bài tập lập trình giải thuật Hệ điều hành — Nhóm 11, đề t�
 Người dùng có thể xem bản đồ bộ nhớ (memory map) sau từng bước và so sánh
 mức phân mảnh nội, phân mảnh ngoại của First-Fit, Best-Fit và Worst-Fit.
 
-> **Tuần 2** · Nhóm đang hoàn thiện [mô hình và mã giả](docs/spec.md) cùng [kế hoạch kiểm thử](https://github.com/nguyentuio1/OS_MEM_11/issues/15).
-> Xem [tiến độ tuần 1](docs/progress/week-01.md) và [công việc tuần 2](https://github.com/nguyentuio1/OS_MEM_11/milestone/2). Chưa có bản chạy được.
+> **Tuần 3** · Lõi First-Fit chạy được 10 sự kiện mẫu. Xem [kết quả tích hợp](docs/progress/week-03.md)
+> và [công việc tuần 3](https://github.com/nguyentuio1/OS_MEM_11/milestone/3).
+> Các tuần trước gồm [tuần 1](docs/progress/week-01.md) và [tuần 2](docs/progress/week-02.md).
 
 ## Cấu trúc kho mã nguồn
 
@@ -20,14 +21,26 @@ report/     báo cáo (8–12 trang) và hình
 docs/       đặc tả, phân công, tiến độ hàng tuần (docs/progress/)
 ```
 
-[Tiến độ tuần 2](docs/progress/week-02.md) ghi kết quả đối chiếu 30 trạng thái bộ nhớ,
-các ca kiểm thử dự kiến và phần việc đang chờ duyệt.
-
 ## Công nghệ và môi trường
 
 Nhóm dùng **Python 3, Tkinter và pytest**.
 Tkinter dùng `Canvas` để vẽ bản đồ bộ nhớ. Lõi thuật toán và các phép tính chỉ số
 chạy độc lập với giao diện để có thể kiểm thử bằng pytest.
+
+Từ thư mục gốc của dự án, chạy các lệnh sau trong PowerShell.
+Nhóm đã kiểm tra với Python 3.11.9. Các bài kiểm thử chạy độc lập với cửa sổ Tkinter.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Để kiểm tra riêng 10 sự kiện mẫu và trường hợp gộp hố hai phía, chạy
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_week03_integration.py
+```
 
 Kiểm tra Python và Tkinter trong PowerShell trước khi làm giao diện.
 
