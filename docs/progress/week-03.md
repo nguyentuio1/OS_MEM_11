@@ -42,9 +42,9 @@ chưa có trong lần chạy này. Các ca cần cửa sổ giao diện cũng ch
 | Khang | [#34 Bất biến và chỉ số](https://github.com/nguyentuio1/OS_MEM_11/issues/34) | [#40](https://github.com/nguyentuio1/OS_MEM_11/pull/40) |
 | Hưng | [#35 Dữ liệu hiển thị](https://github.com/nguyentuio1/OS_MEM_11/issues/35) | [#39](https://github.com/nguyentuio1/OS_MEM_11/pull/39) |
 | Nhân | [#36 Kiểm thử lõi và đối chiếu từng khối](https://github.com/nguyentuio1/OS_MEM_11/issues/36) | Chờ PR |
-| An | [#37 Tích hợp và ghi kết quả](https://github.com/nguyentuio1/OS_MEM_11/issues/37) | [PR của An](https://github.com/nguyentuio1/OS_MEM_11/pulls?q=is%3Apr+head%3Afeat%2F37-tich-hop-first-fit) |
+| An | [#37 Tích hợp và ghi kết quả](https://github.com/nguyentuio1/OS_MEM_11/issues/37) | [#41](https://github.com/nguyentuio1/OS_MEM_11/pull/41) |
 
-Sau khi gộp phần của Nhân vào `dev`, chạy lại toàn bộ bộ kiểm thử,
+Sau khi gộp phần của Nhân vào `dev`, chạy lại tất cả kiểm thử,
 cập nhật kết quả và liên kết PR trước khi đóng #37.
 
 ## Tuần 4
