@@ -30,9 +30,15 @@ khi chạy `python -m pytest -q` từ thư mục gốc của từng phiên bản
 | --- | ---: | ---: | ---: | ---: |
 | [dev sau ba PR](https://github.com/nguyentuio1/OS_MEM_11/commit/e5ece39eb4d2e9ca62f65d9f33fdd65348e1891a) | 25 | 0 | 0 | 0 |
 | Thêm [hai ca tích hợp](../../tests/test_week03_integration.py) | 27 | 0 | 0 | 0 |
+| [dev sau khi gộp #42](https://github.com/nguyentuio1/OS_MEM_11/commit/67ad3c3a52885477270dc0aced897ab1b9a30bf4) | 37 | 0 | 0 | 0 |
 
-Các số trên chỉ tính những ca pytest đã thu thập. Bộ kiểm thử của Nhân
-chưa có trong lần chạy này. Các ca cần cửa sổ giao diện cũng chưa chạy.
+Nhân bổ sung 10 ca kiểm thử. Bản đồ bộ nhớ sau từng sự kiện đều khớp
+bảng tính tay. Các ca biên kiểm tra tách hố, gộp hố, dùng lại PID và giữ
+nguyên bản đồ khi thao tác thất bại.
+
+37 ca trên chỉ tính những ca pytest đã thu thập. Theo [kế hoạch kiểm thử](../test-plan.md),
+Q3-03, các chỉ số và dòng nhật ký còn ghi chưa kiểm tra, cùng các ca giao diện
+E2E-08 đến E2E-11 vẫn đang chờ thực hiện.
 
 ## Bàn giao
 
@@ -41,11 +47,8 @@ chưa có trong lần chạy này. Các ca cần cửa sổ giao diện cũng ch
 | Nguyên | [#33 Cấp phát và thu hồi](https://github.com/nguyentuio1/OS_MEM_11/issues/33) | [#38](https://github.com/nguyentuio1/OS_MEM_11/pull/38) |
 | Khang | [#34 Bất biến và chỉ số](https://github.com/nguyentuio1/OS_MEM_11/issues/34) | [#40](https://github.com/nguyentuio1/OS_MEM_11/pull/40) |
 | Hưng | [#35 Dữ liệu hiển thị](https://github.com/nguyentuio1/OS_MEM_11/issues/35) | [#39](https://github.com/nguyentuio1/OS_MEM_11/pull/39) |
-| Nhân | [#36 Kiểm thử lõi và đối chiếu từng khối](https://github.com/nguyentuio1/OS_MEM_11/issues/36) | Chờ PR |
+| Nhân | [#36 Kiểm thử lõi và đối chiếu từng khối](https://github.com/nguyentuio1/OS_MEM_11/issues/36) | [#42](https://github.com/nguyentuio1/OS_MEM_11/pull/42) |
 | An | [#37 Tích hợp và ghi kết quả](https://github.com/nguyentuio1/OS_MEM_11/issues/37) | [#41](https://github.com/nguyentuio1/OS_MEM_11/pull/41) |
-
-Sau khi gộp phần của Nhân vào `dev`, chạy lại tất cả kiểm thử,
-cập nhật kết quả và liên kết PR trước khi đóng #37.
 
 ## Tuần 4
 
