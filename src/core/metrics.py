@@ -1,9 +1,10 @@
 """Kiểm tra bất biến bản đồ bộ nhớ và tổng hợp chỉ số dung lượng theo từng bước."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Protocol
 
 FREE = "FREE"
+FAIL_NO_SPACE = "FAIL_NO_SPACE"
 
 
 class MemoryBlock(Protocol):
@@ -94,3 +95,33 @@ def summarize(blocks: Sequence[MemoryBlock]) -> dict[str, int]:
         "hole_count": hole_count,
         "internal_frag": internal_frag,
     }
+
+
+def summary_metrics(
+    blocks: Sequence[MemoryBlock], memory_size: int, alloc_fail_count: int
+) -> dict[str, int | float]:
+    """Tính đủ 7 chỉ số đánh giá từ bản đồ bộ nhớ hợp lệ, giữ nguyên số thực gốc."""
+    validate_blocks(blocks, memory_size)
+    if type(alloc_fail_count) is not int or alloc_fail_count < 0:
+        raise ValueError(
+            f"alloc_fail_count phải là số nguyên không âm, nhận được: {alloc_fail_count}"
+        )
+
+    base = summarize(blocks)
+    free_total = base["free_total"]
+    largest_free = base["largest_free"]
+    external_frag = 0.0 if free_total == 0 else 1.0 - (largest_free / free_total)
+    used = sum(block.size for block in blocks if block.pid != FREE)
+    utilization = used / memory_size
+
+    return {
+        **base,
+        "external_frag": external_frag,
+        "utilization": utilization,
+        "alloc_fail_count": alloc_fail_count,
+    }
+
+
+def count_alloc_failures(results: Iterable[str]) -> int:
+    """Đếm số lần cấp phát thất bại do hết vùng trống liên tục (FAIL_NO_SPACE)."""
+    return sum(1 for result in results if result == FAIL_NO_SPACE)
