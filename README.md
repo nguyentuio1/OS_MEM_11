@@ -6,9 +6,10 @@ Bài tập lập trình giải thuật Hệ điều hành — Nhóm 11, đề t�
 Người dùng có thể xem bản đồ bộ nhớ (memory map) sau từng bước và so sánh
 mức phân mảnh nội, phân mảnh ngoại của First-Fit, Best-Fit và Worst-Fit.
 
-> **Tuần 3** · Lõi First-Fit chạy được 10 sự kiện mẫu. Xem [kết quả tích hợp](docs/progress/week-03.md)
-> và [công việc tuần 3](https://github.com/nguyentuio1/OS_MEM_11/milestone/3).
-> Các tuần trước gồm [tuần 1](docs/progress/week-01.md) và [tuần 2](docs/progress/week-02.md).
+> **Tuần 4** · Đang tích hợp ba chiến lược. Xem [tiến độ kiểm thử](docs/progress/week-04.md)
+> và [phân công tuần 4](https://github.com/nguyentuio1/OS_MEM_11/milestone/4).
+> Các tuần trước gồm [tuần 1](docs/progress/week-01.md), [tuần 2](docs/progress/week-02.md)
+> và [tuần 3](docs/progress/week-03.md).
 
 ## Cấu trúc kho mã nguồn
 
@@ -50,6 +51,34 @@ python -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
 Nhóm sẽ bổ sung hướng dẫn chạy ứng dụng khi có bản thử nghiệm, dự kiến vào tuần 5.
+
+## Chạy mô phỏng tuần 4
+
+Chạy từ thư mục gốc bằng Python sau khi cài đặt môi trường ở trên.
+
+```python
+from src.core.simulation import simulate
+
+events = [
+    {"step": 1, "op": "ALLOC", "pid": "P1", "size": 19},
+    {"step": 2, "op": "FREE", "pid": "P1", "size": None},
+]
+steps = simulate(events, memory_size=20, min_split=2)
+print(steps[0].metrics["internal_frag"])  # 1 KB
+print(steps[1].outcome)  # ("OK", 0, 20)
+```
+
+Mỗi bước lưu `event`, `outcome`, `blocks` và `metrics` để truyền vào
+`build_step_view`. Dùng số nguyên cho bước và kích thước, dùng `None` khi thu hồi.
+
+Sau khi tích hợp #44, gọi `compare_strategies(events, memory_size=20, min_split=2)`
+từ cùng mô-đun. Kết quả có `traces` theo tên chiến lược và `summaries` gồm ba dòng
+theo thứ tự `first_fit`, `best_fit`, `worst_fit`. Truyền `summaries` vào
+`build_compare_view` khi có #46. Xem các ca còn chờ bằng lệnh sau.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -rs tests/test_week04_integration.py
+```
 
 ## Định dạng CSV
 
