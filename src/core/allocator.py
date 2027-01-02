@@ -1,4 +1,4 @@
-"""Cấp phát bộ nhớ liên tục theo First-Fit. Đơn vị là KB."""
+"""Cấp phát bộ nhớ liên tục theo First-Fit, Best-Fit hoặc Worst-Fit. Đơn vị là KB."""
 
 from __future__ import annotations
 
@@ -24,9 +24,14 @@ def _normalize_pid(pid: str) -> str:
 class Allocator:
     """Đầu vào sai định dạng gây ValueError. Lỗi nghiệp vụ trả (mã, None, None)."""
 
-    def __init__(self, memory_size: int, min_split: int = 1):
+    def __init__(
+        self, memory_size: int, min_split: int = 1, strategy: str = "first_fit"
+    ):
         _positive_int(memory_size, "memory_size")
         _positive_int(min_split, "min_split")
+        if strategy not in ("first_fit", "best_fit", "worst_fit"):
+            raise ValueError("strategy phải là first_fit, best_fit hoặc worst_fit")
+        self.strategy = strategy
         self.memory_size = memory_size
         self.min_split = min_split
         self._blocks = [Block(0, memory_size, FREE, 0)]
@@ -35,6 +40,20 @@ class Allocator:
         """Sao chép từng khối theo thứ tự địa chỉ để lưu lại bước hiện tại."""
         return [replace(block) for block in self._blocks]
 
+    def _select_hole(self, size: int) -> Optional[int]:
+        """Trả chỉ số hố phù hợp, ưu tiên địa chỉ thấp khi bằng kích thước."""
+        candidates = (
+            i
+            for i, block in enumerate(self._blocks)
+            if block.pid == FREE and block.size >= size
+        )
+        if self.strategy == "first_fit":
+            return next(candidates, None)
+
+        # min và max giữ ứng viên đầu tiên khi các khóa bằng nhau.
+        select = min if self.strategy == "best_fit" else max
+        return select(candidates, key=lambda i: self._blocks[i].size, default=None)
+
     def allocate(self, pid: str, size: int) -> Outcome:
         """Trả mã kết quả, địa chỉ đầu và kích thước thực cấp."""
         pid = _normalize_pid(pid)
@@ -42,21 +61,20 @@ class Allocator:
         if any(block.pid == pid for block in self._blocks):
             return "ERR_DUP_PID", None, None
 
-        for i, hole in enumerate(self._blocks):
-            if hole.pid != FREE or hole.size < size:
-                continue
+        i = self._select_hole(size)
+        if i is None:
+            return "FAIL_NO_SPACE", None, None
 
-            remainder = hole.size - size
-            if remainder >= self.min_split:
-                tail = Block(hole.start + size, remainder, FREE, 0)
-                self._blocks.insert(i + 1, tail)
-                hole.size = size
+        hole = self._blocks[i]
+        remainder = hole.size - size
+        if remainder >= self.min_split:
+            tail = Block(hole.start + size, remainder, FREE, 0)
+            self._blocks.insert(i + 1, tail)
+            hole.size = size
 
-            hole.pid = pid
-            hole.requested_size = size
-            return "OK", hole.start, hole.size
-
-        return "FAIL_NO_SPACE", None, None
+        hole.pid = pid
+        hole.requested_size = size
+        return "OK", hole.start, hole.size
 
     def free(self, pid: str) -> Outcome:
         """Trả mã kết quả, địa chỉ đầu và kích thước hố sau khi gộp."""
