@@ -31,10 +31,7 @@ def simulate(
     """Chạy một chiến lược từ bộ nhớ trống. FREE dùng size=None."""
     if strategy not in STRATEGIES:
         raise ValueError(f"Chiến lược không hợp lệ: {strategy}")
-    if strategy == "first_fit":
-        allocator = Allocator(memory_size, min_split)
-    else:
-        allocator = Allocator(memory_size, min_split, strategy=strategy)
+    allocator = Allocator(memory_size, min_split, strategy=strategy)
 
     steps = []
     failures = 0

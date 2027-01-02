@@ -71,10 +71,10 @@ print(steps[1].outcome)  # ("OK", 0, 20)
 Mỗi bước lưu `event`, `outcome`, `blocks` và `metrics` để truyền vào
 `build_step_view`. Dùng số nguyên cho bước và kích thước, dùng `None` khi thu hồi.
 
-Sau khi tích hợp #44, gọi `compare_strategies(events, memory_size=20, min_split=2)`
+Gọi `compare_strategies(events, memory_size=20, min_split=2)`
 từ cùng mô-đun. Kết quả có `traces` theo tên chiến lược và `summaries` gồm ba dòng
 theo thứ tự `first_fit`, `best_fit`, `worst_fit`. Truyền `summaries` vào
-`build_compare_view` khi có #46. Xem các ca còn chờ bằng lệnh sau.
+`src.gui.compare_model.build_compare_view`. Chạy kiểm thử tích hợp bằng lệnh sau.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q -rs tests/test_week04_integration.py

@@ -148,7 +148,7 @@ def test_build_compare_view_reports_missing_or_duplicate_strategy():
 
 
 def test_build_step_view_with_real_core_error_outcomes():
-    """Dùng build_step_view với kết quả thật từ Allocator cho CORE-05, CORE-06, CORE-07."""
+    """Dùng build_step_view với kết quả thật từ Allocator cho CORE-07, CORE-05, CORE-06."""
     # Thiết lập bộ nhớ có 2 hố 15 KB bị ngăn bởi P1 (70 KB): [0..15 FREE][15..85 P1][85..100 FREE]
     alloc = Allocator(memory_size=100, min_split=2)
     assert alloc.allocate("P0", 15)[0] == "OK"
@@ -158,43 +158,43 @@ def test_build_step_view_with_real_core_error_outcomes():
     before_blocks = alloc.snapshot()
     expected_map_signature = [(b.start, b.size, b.pid) for b in before_blocks]
 
-    # CORE-05: FAIL_NO_SPACE (tổng trống 30 KB nhưng mỗi hố chỉ 15 KB, xin 20 KB)
-    outcome_05 = alloc.allocate("P2", 20)
-    assert outcome_05 == ("FAIL_NO_SPACE", None, None)
-    metrics_05 = summary_metrics(alloc.snapshot(), 100, alloc_fail_count=1)
-    view_05 = build_step_view(
-        {"step": 4, "op": "ALLOC", "pid": "P2", "size": 20},
-        outcome_05,
-        alloc.snapshot(),
-        metrics_05,
-    )
-
-    # CORE-06: ERR_DUP_PID (xin trùng P1 đang giữ vùng)
-    outcome_06 = alloc.allocate("P1", 10)
-    assert outcome_06 == ("ERR_DUP_PID", None, None)
-    metrics_06 = summary_metrics(alloc.snapshot(), 100, alloc_fail_count=1)
-    view_06 = build_step_view(
-        {"step": 5, "op": "ALLOC", "pid": "P1", "size": 10},
-        outcome_06,
-        alloc.snapshot(),
-        metrics_06,
-    )
-
-    # CORE-07: ERR_UNKNOWN_PID (FREE tiến trình không tồn tại)
-    outcome_07 = alloc.free("P99")
-    assert outcome_07 == ("ERR_UNKNOWN_PID", None, None)
+    # CORE-07: FAIL_NO_SPACE (tổng trống 30 KB nhưng mỗi hố chỉ 15 KB, xin 20 KB)
+    outcome_07 = alloc.allocate("P2", 20)
+    assert outcome_07 == ("FAIL_NO_SPACE", None, None)
     metrics_07 = summary_metrics(alloc.snapshot(), 100, alloc_fail_count=1)
     view_07 = build_step_view(
-        {"step": 6, "op": "FREE", "pid": "P99", "size": None},
+        {"step": 4, "op": "ALLOC", "pid": "P2", "size": 20},
         outcome_07,
         alloc.snapshot(),
         metrics_07,
     )
 
+    # CORE-05: ERR_DUP_PID (xin trùng P1 đang giữ vùng)
+    outcome_05 = alloc.allocate("P1", 10)
+    assert outcome_05 == ("ERR_DUP_PID", None, None)
+    metrics_05 = summary_metrics(alloc.snapshot(), 100, alloc_fail_count=1)
+    view_05 = build_step_view(
+        {"step": 5, "op": "ALLOC", "pid": "P1", "size": 10},
+        outcome_05,
+        alloc.snapshot(),
+        metrics_05,
+    )
+
+    # CORE-06: ERR_UNKNOWN_PID (FREE tiến trình không tồn tại)
+    outcome_06 = alloc.free("P99")
+    assert outcome_06 == ("ERR_UNKNOWN_PID", None, None)
+    metrics_06 = summary_metrics(alloc.snapshot(), 100, alloc_fail_count=1)
+    view_06 = build_step_view(
+        {"step": 6, "op": "FREE", "pid": "P99", "size": None},
+        outcome_06,
+        alloc.snapshot(),
+        metrics_06,
+    )
+
     for view, expected_code in (
-        (view_05, "FAIL_NO_SPACE"),
-        (view_06, "ERR_DUP_PID"),
-        (view_07, "ERR_UNKNOWN_PID"),
+        (view_07, "FAIL_NO_SPACE"),
+        (view_05, "ERR_DUP_PID"),
+        (view_06, "ERR_UNKNOWN_PID"),
     ):
         assert view["trace_row"]["result"] == expected_code
         assert view["trace_row"]["block_start"] is None
