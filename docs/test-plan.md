@@ -24,21 +24,22 @@
   trạng thái giao diện khi hết sự kiện. Kết quả E2E cần xác nhận banner, trace,
   bản đồ không đổi khi lỗi nghiệp vụ, và các giá trị summary cuối.
 
-Mã lõi First-Fit của #33 đã có trên `dev` và nhánh kiểm thử hiện tại; các tài
-liệu tính tay của #12 và #13 được dùng làm oracle tham chiếu. Các ca core được
-chạy trực tiếp với `src.core.allocator.Allocator`, không phụ thuộc GUI.
+Mã lõi First-Fit của #33, ba chiến lược từ #44 và các chỉ số từ #45 đã có trên
+`dev` và nhánh kiểm thử hiện tại; các tài liệu tính tay của #12 và #13 được
+dùng làm oracle tham chiếu. Các ca core được chạy trực tiếp với
+`src.core.allocator.Allocator`, không phụ thuộc GUI.
 
 ## Các ca kiểm thử
 
 | Mã ca | Phân loại (Core / E2E) | Dữ liệu vào | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
 |---|---|---|---|---|---|
-| Q3-01 | Core | `input/memory_config.csv` + `input/events_basic.csv`; First-Fit. | **Ca Q3 thông thường.** 10 sự kiện đều trả `OK`. Sau bước 5, P4 tại `start=10`, `block_size=8`; sau bước 10, map có các block `(0,10,FREE)`, `(10,8,P4)`, `(18,12,P5)`, `(30,15,FREE)`, `(45,30,P6)`, `(75,25,P7)`. Chỉ số cuối: `25,15,0.4000,2,0,0.7500,0` theo thứ tự các cột summary từ `free_total` đến `alloc_fail_count`. | Đạt: mã kết quả và bản đồ cả 10 bước khớp bảng tính tay; 4 chỉ số `summarize()` cuối (`free_total`, `largest_free`, `hole_count`, `internal_frag`) khớp. Chưa kiểm tra `external_frag`, `utilization`, `alloc_fail_count`. | Đạt phần lõi tuần 3 |
-| Q3-02 | Core | `memory_size=100`, `min_split=2`; trạng thái trước lệnh gồm P1 chiếm `[0,90)` và hố `[90,100)`; chạy `ALLOC P2 8`. | **Ca Q3 biên — dư đúng `min_split`.** Kết quả `OK`; tạo P2 `[90,98)` kích thước 8 KB và hố `[98,100)` kích thước 2 KB. `internal_frag=0`, `free_total=2`, `largest_free=2`, `hole_count=1`, `utilization=0.9800`. | Đạt phần lõi: `OK`; P2 `[90,98)`, hố dư `[98,100)` kích thước 2 KB; metrics `0,2,2,1` (internal_frag, free_total, largest_free, hole_count). Chưa kiểm tra `utilization`. | Đạt phần lõi tuần 3 |
-| Q3-03 | Core | `memory_size=80`, `min_split=2`; `ALLOC P1 20`, `ALLOC P2 10`, `ALLOC P3 20`, `ALLOC P4 10`, `ALLOC P5 20`, `FREE P1`, `FREE P3`, `ALLOC P6 15`; chạy cả Best-Fit và Worst-Fit. | **Ca Q3 dễ sai — hai hố bằng nhau.** Trước P6 có hai hố 20 KB tại `start=0` và `start=30`. Cả Best-Fit và Worst-Fit chọn hố bằng nhau có `start` thấp nhất: P6 ở `start=0`, `block_size=15`, hố còn lại `[15,20)` kích thước 5 KB và hố `[30,50)` kích thước 20 KB. |  | Chưa chạy |
+| Q3-01 | Core | `input/memory_config.csv` + `input/events_basic.csv`; First-Fit. | **Ca Q3 thông thường.** 10 sự kiện đều trả `OK`. Sau bước 5, P4 tại `start=10`, `block_size=8`; sau bước 10, map có các block `(0,10,FREE)`, `(10,8,P4)`, `(18,12,P5)`, `(30,15,FREE)`, `(45,30,P6)`, `(75,25,P7)`. Chỉ số cuối: `25,15,0.4000,2,0,0.7500,0` theo thứ tự các cột summary từ `free_total` đến `alloc_fail_count`. | Đạt: kết quả và bản đồ sau từng bước khớp oracle; đủ 7 chỉ số cuối `25,15,0.4000,2,0,0.7500,0`. | Đạt |
+| Q3-02 | Core | `memory_size=100`, `min_split=2`; trạng thái trước lệnh gồm P1 chiếm `[0,90)` và hố `[90,100)`; chạy `ALLOC P2 8`. | **Ca Q3 biên — dư đúng `min_split`.** Kết quả `OK`; tạo P2 `[90,98)` kích thước 8 KB và hố `[98,100)` kích thước 2 KB. `internal_frag=0`, `free_total=2`, `largest_free=2`, `hole_count=1`, `external_frag=0.0000`, `utilization=0.9800`, `alloc_fail_count=0`. | Đạt: kết quả và map đúng; đủ 7 chỉ số `2,2,0.0000,1,0,0.9800,0` theo thứ tự các cột summary. | Đạt |
+| Q3-03 | Core | `memory_size=80`, `min_split=2`; `ALLOC P1 20`, `ALLOC P2 10`, `ALLOC P3 20`, `ALLOC P4 10`, `ALLOC P5 20`, `FREE P1`, `FREE P3`, `ALLOC P6 15`; chạy cả Best-Fit và Worst-Fit. | **Ca Q3 dễ sai — hai hố bằng nhau.** Trước P6 có hai hố 20 KB tại `start=0` và `start=30`. Cả Best-Fit và Worst-Fit chọn hố bằng nhau có `start` thấp nhất: P6 ở `start=0`, `block_size=15`, hố còn lại `[15,20)` kích thước 5 KB và hố `[30,50)` kích thước 20 KB. | Đạt cho cả Best-Fit và Worst-Fit: 8 thao tác trả `OK`; P6 ở `start=0`; map cuối có hố 5 KB tại `15` và hố 20 KB tại `30`; chỉ số cuối `25,20,0.2000,2,0,0.6875,0`. | Đạt |
 | CORE-04 | Core | `memory_size=60`, `min_split=2`; `ALLOC P1 10`, `ALLOC P2 20`, `ALLOC P3 10`, `ALLOC P4 20`, `FREE P1`, `FREE P3`, `FREE P2`. | FREE P2 gộp cả hố trái và phải thành một hố `[0,40)`; map cuối gồm hố 40 KB và P4 `[40,60)`. Tổng block vẫn 60 KB, không còn hai hố liền kề. | `FREE P2` trả `("OK", 0, 40)`; map là hố `[0,40)` và P4 `[40,60)`. | Đạt phần lõi tuần 3 |
-| CORE-05 | Core | `memory_size=100`, `min_split=2`; `ALLOC P1 10`, tiếp đó `ALLOC P1 5`. | Lệnh thứ hai ghi `ERR_DUP_PID`; trạng thái block giữ nguyên, dòng trace vẫn có mặt và `alloc_fail_count` không tăng. | Đã xác nhận `ERR_DUP_PID` và bản đồ trước/sau không đổi. Chưa kiểm tra `alloc_fail_count` và chưa đối chiếu dòng trace với thao tác này. | Đạt phần lõi tuần 3 |
-| CORE-06 | Core | `memory_size=100`, `min_split=2`; `FREE P404` khi PID chưa được cấp phát. | Kết quả `ERR_UNKNOWN_PID`; trạng thái block giữ nguyên, dòng trace vẫn có mặt và `alloc_fail_count` không tăng. | Đã xác nhận `ERR_UNKNOWN_PID` và bản đồ trước/sau không đổi. Chưa kiểm tra `alloc_fail_count` và chưa đối chiếu dòng trace với thao tác này. | Đạt phần lõi tuần 3 |
-| CORE-07 | Core | `memory_size=100`, `min_split=2`; `ALLOC P1 15`, `ALLOC P2 70`, `ALLOC P3 15`, `FREE P1`, `FREE P3`, `ALLOC P4 20`. | Ở lệnh cuối `free_total=30` nhưng `largest_free=15`; kết quả `FAIL_NO_SPACE`, trạng thái block không đổi, `alloc_fail_count=1`. | Đã xác nhận `free_total=30`, `largest_free=15`, `FAIL_NO_SPACE` và bản đồ trước/sau không đổi. Chưa kiểm tra `alloc_fail_count`. | Đạt phần lõi tuần 3 |
+| CORE-05 | Core | `memory_size=100`, `min_split=2`; `ALLOC P1 10`, tiếp đó `ALLOC P1 5`. | Lệnh thứ hai ghi `ERR_DUP_PID`; trạng thái block giữ nguyên, dòng trace vẫn có mặt và `alloc_fail_count` không tăng. | Đạt: `ERR_DUP_PID`, map không đổi; bộ đếm `FAIL_NO_SPACE` vẫn bằng `0`. | Đạt |
+| CORE-06 | Core | `memory_size=100`, `min_split=2`; `FREE P404` khi PID chưa được cấp phát. | Kết quả `ERR_UNKNOWN_PID`; trạng thái block giữ nguyên, dòng trace vẫn có mặt và `alloc_fail_count` không tăng. | Đạt: `ERR_UNKNOWN_PID`, map không đổi; bộ đếm `FAIL_NO_SPACE` vẫn bằng `0`. | Đạt |
+| CORE-07 | Core | `memory_size=100`, `min_split=2`; `ALLOC P1 15`, `ALLOC P2 70`, `ALLOC P3 15`, `FREE P1`, `FREE P3`, `ALLOC P4 20`. | Ở lệnh cuối `free_total=30` nhưng `largest_free=15`; kết quả `FAIL_NO_SPACE`, trạng thái block không đổi, `alloc_fail_count=1`. | Đạt: `free_total=30`, `largest_free=15`, external fragmentation `0.5000`, utilization `0.7000`; lỗi `FAIL_NO_SPACE` giữ nguyên map và bộ đếm tăng đúng 1 lần. | Đạt |
 | E2E-08 | E2E | Nạp file CSV rỗng làm file sự kiện; lặp lại với file cấu hình rỗng. | Từ chối nạp; hộp lỗi nêu tên file, dòng 1 và lý do; không thay dữ liệu/trạng thái đã nạp trước đó. |  | Chưa chạy |
 | E2E-09 | E2E | File sự kiện có header sai hoặc thiếu/thừa cột; một biến thể có `ALLOC` với size trống/âm; một biến thể có `FREE` nhưng size khác trống; một biến thể có `pid=FREE` (ví dụ `1,ALLOC,FREE,8`). | Từ chối toàn bộ file trước khi chạy; báo đúng tên file, dòng lỗi và lý do. Không ghi các dòng này thành lỗi sự kiện trong trace. |  | Chưa chạy |
 | E2E-10 | E2E | Chạy `events_basic.csv` đến bước 5, rồi chạy hết và xuất trace + summary. | GUI làm nổi bật block vừa đổi; step 5 hiển thị `OK`, P4 ở `start=10` cho First-Fit / Best-Fit và `start=45` cho Worst-Fit. Sau bước 10, summary và bản đồ khớp oracle #12/#13; trace đúng header 12 cột. |  | Chưa chạy |
@@ -47,12 +48,12 @@ chạy trực tiếp với `src.core.allocator.Allocator`, không phụ thuộc 
 ## Lần chạy hiện tại
 
 - Lệnh: `python -m pytest -q`
-- Kết quả thực tế: `37 passed in 0.14s`.
-- Đã chạy: Q3-01, Q3-02, CORE-04 đến CORE-07; các ca vừa khít, dư 1 KB
-  dưới ngưỡng `min_split=2` KB và giải phóng/cấp lại cùng PID; oracle First-Fit
-  đọc đủ 10 sự kiện CSV và đối chiếu mã kết quả cùng toàn bộ bản đồ sau từng
-  bước.
-- Chưa chạy: Q3-03 (tuần 4) và các ca cần GUI (E2E-08 đến E2E-11).
+- Kết quả thực tế: `76 passed in 0.23s`.
+- Đã chạy: Q3-01, Q3-02, Q3-03, CORE-04 đến CORE-07; oracle đối chiếu cả 10
+  sự kiện và toàn bộ bản đồ sau từng bước trên First-Fit, Best-Fit, Worst-Fit;
+  các chỉ số cuối đủ 7 trường; lỗi PID không tăng `alloc_fail_count`, còn
+  `FAIL_NO_SPACE` ở CORE-07 tăng đúng 1 lần.
+- Chưa chạy: các ca cần GUI (E2E-08 đến E2E-11).
 
 ## Kế hoạch Stress Test
 

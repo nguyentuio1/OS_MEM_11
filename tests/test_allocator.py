@@ -1,7 +1,12 @@
 """Core-only tests for First-Fit allocation and free-hole coalescing."""
 
 from src.core.allocator import Allocator
-from src.core.metrics import summarize, validate_blocks
+from src.core.metrics import (
+    count_alloc_failures,
+    summarize,
+    summary_metrics,
+    validate_blocks,
+)
 
 
 def memory_map(allocator):
@@ -45,6 +50,17 @@ def test_q3_01_first_fit_basic_scenario():
         (45, 30, "P6", 30),
         (75, 25, "P7", 25),
     ]
+    assert summary_metrics(
+        allocator.snapshot(), 100, count_alloc_failures(outcomes)
+    ) == {
+        "free_total": 25,
+        "largest_free": 15,
+        "hole_count": 2,
+        "internal_frag": 0,
+        "external_frag": 0.4,
+        "utilization": 0.75,
+        "alloc_fail_count": 0,
+    }
 
 
 def test_q3_02_remainder_equal_to_min_split_creates_hole():
@@ -62,6 +78,17 @@ def test_q3_02_remainder_equal_to_min_split_creates_hole():
         "largest_free": 2,
         "hole_count": 1,
         "internal_frag": 0,
+    }
+    assert summary_metrics(
+        allocator.snapshot(), 100, count_alloc_failures(["OK", "OK"])
+    ) == {
+        "free_total": 2,
+        "largest_free": 2,
+        "hole_count": 1,
+        "internal_frag": 0,
+        "external_frag": 0.0,
+        "utilization": 0.98,
+        "alloc_fail_count": 0,
     }
 
 
@@ -84,8 +111,14 @@ def test_core_05_duplicate_pid_error_does_not_change_map():
     assert allocator.allocate("P1", 10)[0] == "OK"
     before = memory_map(allocator)
 
-    assert allocator.allocate("P1", 5) == ("ERR_DUP_PID", None, None)
+    duplicate_result = allocator.allocate("P1", 5)
+    assert duplicate_result == ("ERR_DUP_PID", None, None)
     assert memory_map(allocator) == before
+    results = ["OK", duplicate_result[0]]
+    assert count_alloc_failures(results) == 0
+    assert summary_metrics(
+        allocator.snapshot(), 100, count_alloc_failures(results)
+    )["alloc_fail_count"] == 0
 
 
 def test_core_06_unknown_pid_error_does_not_change_map():
@@ -93,22 +126,45 @@ def test_core_06_unknown_pid_error_does_not_change_map():
     assert allocator.allocate("P1", 10)[0] == "OK"
     before = memory_map(allocator)
 
-    assert allocator.free("P404") == ("ERR_UNKNOWN_PID", None, None)
+    unknown_pid_result = allocator.free("P404")
+    assert unknown_pid_result == ("ERR_UNKNOWN_PID", None, None)
     assert memory_map(allocator) == before
+    results = ["OK", unknown_pid_result[0]]
+    assert count_alloc_failures(results) == 0
+    assert summary_metrics(
+        allocator.snapshot(), 100, count_alloc_failures(results)
+    )["alloc_fail_count"] == 0
 
 
 def test_core_07_no_space_error_does_not_change_map():
     allocator = Allocator(100, min_split=2)
+    results = []
     for pid, size in [("P1", 15), ("P2", 70), ("P3", 15)]:
-        assert allocator.allocate(pid, size)[0] == "OK"
-    assert allocator.free("P1")[0] == "OK"
-    assert allocator.free("P3")[0] == "OK"
+        result = allocator.allocate(pid, size)[0]
+        results.append(result)
+        assert result == "OK"
+    results.append(allocator.free("P1")[0])
+    results.append(allocator.free("P3")[0])
     before = memory_map(allocator)
 
     assert sum(block.size for block in allocator.snapshot() if block.pid == "FREE") == 30
     assert max(block.size for block in allocator.snapshot() if block.pid == "FREE") == 15
-    assert allocator.allocate("P4", 20) == ("FAIL_NO_SPACE", None, None)
+    no_space_result = allocator.allocate("P4", 20)
+    assert no_space_result == ("FAIL_NO_SPACE", None, None)
+    results.append(no_space_result[0])
     assert memory_map(allocator) == before
+    assert count_alloc_failures(results) == 1
+    assert summary_metrics(
+        allocator.snapshot(), 100, count_alloc_failures(results)
+    ) == {
+        "free_total": 30,
+        "largest_free": 15,
+        "hole_count": 2,
+        "internal_frag": 0,
+        "external_frag": 0.5,
+        "utilization": 0.7,
+        "alloc_fail_count": 1,
+    }
 
 
 def test_exact_fit_uses_the_whole_hole_without_a_remainder():
